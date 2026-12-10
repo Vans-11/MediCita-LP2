@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<title>MediCita – Especialidades</title>
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<link rel="stylesheet" th:href="@{/css/Sub-Pages-Admin-Css/especialidadesAdmin.css}">
+</head>
+
+<body>
+	<div class="vitals-field" aria-hidden="true">
+		<svg viewBox="0 0 1200 140" preserveAspectRatio="none">
+			<path class="ekg-line"
+				d="M0,70 L160,70 L185,70 L200,20 L215,120 L230,70 L260,70 L290,70 L305,55 L320,70 L420,70 L440,70 L455,20 L470,120 L485,70 L515,70 L600,70 L900,70 L920,70 L935,20 L950,120 L965,70 L995,70 L1200,70" />
+			<path class="ekg-line delay"
+				d="M0,70 L160,70 L185,70 L200,20 L215,120 L230,70 L260,70 L290,70 L305,55 L320,70 L420,70 L440,70 L455,20 L470,120 L485,70 L515,70 L600,70 L900,70 L920,70 L935,20 L950,120 L965,70 L995,70 L1200,70" />
+		</svg>
+	</div>
+	<aside class="sidebar">
+		<div class="sb-brand"><i class="fas fa-hospital-alt"></i><span>MediCita</span></div>
+		<div class="sb-user">
+			<div class="sb-user-name"><i class="fas fa-user-shield"></i> <span
+					th:text="${nombre + ' ' + apellido}">Admin</span></div>
+			<div class="sb-user-role">Administrador del sistema</div>
+		</div>
+		<span class="sb-section">Gestión Clínica</span>
+		<a class="sb-item" th:href="@{/admin/dashboard}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+		<a class="sb-item" th:href="@{/admin/pacientes}"><i class="fas fa-users"></i> Pacientes</a>
+		<a class="sb-item" th:href="@{/admin/medicos}"><i class="fas fa-user-md"></i> Médicos</a>
+		<a class="sb-item active" th:href="@{/admin/especialidades}"><i class="fas fa-stethoscope"></i>
+			Especialidades</a>
+		<a class="sb-item" th:href="@{/admin/horarios}"><i class="fas fa-clock"></i> Horarios Médicos</a>
+		<a class="sb-item" th:href="@{/admin/reportes}"><i class="fas fa-chart-pie"></i> Reportes y Farmacia</a>
+		<div class="sb-divider"></div>
+		<span class="sb-section">Auditoría Operativa</span>
+		<a class="sb-item" th:href="@{/admin/citas}"><i class="fas fa-calendar-check"></i> Todas las Citas</a>
+		<a class="sb-item" th:href="@{/admin/finanzas}"><i class="fas fa-file-invoice-dollar"></i> Ingresos y Pagos</a>
+		<a class="sb-item" th:href="@{/admin/donaciones}"><i class="fas fa-hand-holding-dollar"></i> Donaciones</a>
+		<div class="sb-logout">
+			<form th:action="@{/logout}" method="post"><button type="submit" class="btn-logout"><i
+						class="fas fa-sign-out-alt"></i> Cerrar Sesión</button></form>
+		</div>
+	</aside>
+
+	<main class="main">
+		<div class="topbar">
+			<div>
+				<h1><i class="fas fa-stethoscope"></i> Especialidades</h1>
+				<p>Crea y gestiona las áreas médicas</p>
+			</div>
+			<button class="btn-primary" onclick="document.getElementById('modalEsp').style.display='flex'">
+				<i class="fas fa-plus"></i> Nueva Especialidad
+			</button>
+		</div>
+
+		<div th:if="${msg}" class="alert alert-success">
+			<i class="fas fa-check-circle"></i> <span th:text="${msg}"></span>
+		</div>
+		<div th:if="${error}" class="alert"
+			style="background: #451a1a; color: #fca5a5; border-left: 4px solid #ef4444; margin-bottom: 1.2rem;">
+			<i class="fas fa-exclamation-triangle"></i> <span th:text="${error}"></span>
+		</div>
+
+		<div class="card-table">
+			<div class="table-header"><span><i class="fas fa-list"></i> Lista de Especialidades</span></div>
+			<div class="table-wrap">
+				<table>
+					<thead>
+						<tr>
+							<th>#</th>
+							<th>Nombre</th>
+							<th>Estado</th>
+							<th>Acción</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="e, s : ${especialidades}">
+							<td th:text="${s.index + 1}"></td>
+							<td th:text="${e.nombre}"></td>
+							<td>
+								<span th:if="${e.estado == 'A'}" class="badge badge-active">Activa</span>
+								<span th:if="${e.estado != 'A'}" class="badge badge-inactive">Inactiva</span>
+							</td>
+							<td>
+								<form th:action="@{/admin/especialidades/toggle/{id}(id=${e.idEspecialidad})}"
+									method="post">
+									<button type="submit"
+										th:class="${e.estado == 'A'} ? 'btn-sm btn-danger' : 'btn-sm btn-success'"
+										th:text="${e.estado == 'A'} ? 'Desactivar' : 'Activar'"></button>
+								</form>
+							</td>
+						</tr>
+						<tr th:if="${#lists.isEmpty(especialidades)}">
+							<td colspan="4" class="empty">Sin especialidades registradas.</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</main>
+
+	<div class="modal-overlay" id="modalEsp" onclick="if(event.target===this)this.style.display='none'">
+		<div class="modal" style="max-width:420px">
+			<div class="modal-header">
+				<h3><i class="fas fa-stethoscope"></i> Nueva Especialidad</h3><button
+					onclick="document.getElementById('modalEsp').style.display='none'"
+					class="modal-close">&times;</button>
+			</div>
+			<form th:action="@{/admin/especialidades/registrar}" method="post">
+				<div class="form-group"><label>Nombre de la especialidad</label><input type="text" name="nombre"
+						required placeholder="Ej: Cardiología"></div>
+				<div class="modal-actions">
+					<button type="submit" class="btn-primary"><i class="fas fa-save"></i> Guardar</button>
+					<button type="button" class="btn-cancel"
+						onclick="document.getElementById('modalEsp').style.display='none'">Cancelar</button>
+				</div>
+			</form>
+		</div>
+	</div>
+</body>
+
+</html>

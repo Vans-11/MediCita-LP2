@@ -1,0 +1,547 @@
+.attention-card {
+	background: var(--bg-panel);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-lg);
+	padding: 1.8rem;
+	box-shadow: var(--shadow-card);
+	border-top: 3px solid var(--clinical);
+}
+
+.patient-box {
+	background: linear-gradient(135deg, rgba(20, 184, 166, 0.08), rgba(59, 130, 246, 0.06));
+	border: 1px solid var(--border);
+	border-radius: var(--radius-md);
+	padding: 1.2rem 1.4rem;
+	margin-bottom: 1.5rem;
+}
+
+.patient-box h3 {
+	font-family: var(--font-display);
+	color: var(--text-primary);
+	margin-bottom: .75rem;
+	font-size: 1.15rem;
+}
+
+.patient-box p {
+	color: var(--text-muted);
+	margin: .5rem 0;
+	font-size: .87rem;
+}
+
+.patient-box i {
+	color: var(--clinical);
+	margin-right: .4rem;
+}
+
+.form-section {
+	background: var(--bg-elevated);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-md);
+	padding: 1.4rem;
+	margin-top: 1.2rem;
+}
+
+.form-section h3 {
+	font-family: var(--font-display);
+	color: var(--text-primary);
+	margin-bottom: 1.1rem;
+	font-size: 1.05rem;
+}
+
+.form-section h3 i {
+	color: var(--accent);
+	margin-right: .5rem;
+}
+
+.form-group {
+	display: flex;
+	flex-direction: column;
+	margin-bottom: 1rem;
+}
+
+.form-group label {
+	font-weight: 600;
+	color: var(--text-muted);
+	margin-bottom: .45rem;
+	font-size: .8rem;
+}
+
+.form-group input,
+.form-group textarea {
+	width: 100%;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	padding: .8rem .9rem;
+	font-size: .9rem;
+	font-family: var(--font-body);
+	color: var(--text-primary);
+	background: var(--bg-input);
+	outline: none;
+	transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.form-group textarea {
+	min-height: 95px;
+	resize: vertical;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+	border-color: var(--clinical);
+	box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
+}
+
+.form-grid {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 1.1rem;
+}
+
+.form-actions {
+	display: flex;
+	gap: .75rem;
+	margin-top: 1.3rem;
+}
+
+.cancel-form {
+	margin-top: .75rem;
+}
+
+.btn-action {
+	border: none;
+	border-radius: var(--radius-sm);
+	padding: .75rem 1.3rem;
+	font-weight: 600;
+	font-family: var(--font-body);
+	cursor: pointer;
+	text-decoration: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: .5rem;
+	transition: filter .2s ease, transform .15s ease;
+}
+
+.btn-action:active {
+	transform: scale(.98);
+}
+
+.btn-teal {
+	background: var(--clinical);
+	color: #fff;
+}
+
+.btn-teal:hover {
+	filter: brightness(1.1);
+}
+
+.btn-red {
+	background: var(--danger);
+	color: #fff;
+}
+
+.btn-red:hover {
+	filter: brightness(1.1);
+}
+
+.btn-gray {
+	background: var(--bg-elevated);
+	color: var(--text-muted);
+	border: 1px solid var(--border);
+}
+
+.btn-gray:hover {
+	filter: brightness(1.15);
+	border-color: var(--text-muted);
+}
+
+.btn-expediente {
+	display: inline-flex;
+	align-items: center;
+	gap: .5rem;
+	padding: .65rem 1.1rem;
+	background: var(--bg-elevated);
+	border: 1px solid var(--accent);
+	color: var(--accent);
+	border-radius: var(--radius-sm);
+	font-weight: 600;
+	font-family: var(--font-body);
+	cursor: pointer;
+	font-size: .85rem;
+	transition: background .2s ease, transform .15s ease;
+	flex-shrink: 0;
+}
+
+.btn-expediente:hover {
+	background: rgba(59, 130, 246, 0.12);
+}
+
+.btn-expediente:active {
+	transform: scale(.98);
+}
+
+/* ---------- Recetas frecuentes (Funcionalidad 2) ---------- */
+.frecuentes-hint {
+	color: var(--text-muted);
+	font-size: .82rem;
+	margin-bottom: 1rem;
+	margin-top: -.6rem;
+}
+
+.frecuentes-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: .85rem;
+}
+
+.frecuente-card {
+	background: var(--bg-input);
+	border: 1px solid var(--border);
+	border-left: 3px solid var(--amber);
+	border-radius: var(--radius-md);
+	padding: .9rem 1rem;
+	cursor: pointer;
+	transition: transform .15s ease, border-color .2s ease;
+}
+
+.frecuente-card:hover {
+	transform: translateY(-2px);
+	border-color: var(--amber);
+}
+
+.frecuente-medicamento {
+	font-weight: 700;
+	color: var(--text-primary);
+	font-size: .9rem;
+	margin-bottom: .35rem;
+	display: flex;
+	align-items: center;
+	gap: .4rem;
+}
+
+.frecuente-medicamento i {
+	color: var(--amber);
+}
+
+.frecuente-detalle {
+	color: var(--text-muted);
+	font-size: .78rem;
+	margin-bottom: .5rem;
+}
+
+.frecuente-veces {
+	display: inline-block;
+	background: rgba(245, 158, 11, 0.12);
+	color: #fcd34d;
+	padding: .2rem .55rem;
+	border-radius: 20px;
+	font-size: .7rem;
+	font-weight: 700;
+}
+
+/* ---------- Modal de Expediente Clínico Global (Funcionalidad 1) ---------- */
+.modal-expediente {
+	width: 640px;
+	max-width: 92vw;
+	max-height: 80vh;
+	text-align: left;
+	display: flex;
+	flex-direction: column;
+}
+
+.modal-expediente-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: .4rem;
+}
+
+.modal-expediente-header h3 {
+	font-family: var(--font-display);
+	color: var(--text-primary);
+	font-size: 1.1rem;
+	display: flex;
+	align-items: center;
+	gap: .5rem;
+	margin-bottom: 0;
+}
+
+.modal-expediente-header h3 i {
+	color: var(--accent);
+}
+
+.modal-close-x {
+	background: none;
+	border: none;
+	color: var(--text-muted);
+	font-size: 1.2rem;
+	cursor: pointer;
+	transition: color .2s ease;
+}
+
+.modal-close-x:hover {
+	color: var(--danger);
+}
+
+.modal-expediente-sub {
+	color: var(--text-muted);
+	font-size: .82rem;
+	margin-bottom: 1.1rem;
+}
+
+.expediente-scroll {
+	overflow-y: auto;
+	flex: 1;
+	padding-right: .4rem;
+}
+
+.expediente-entry {
+	background: var(--bg-elevated);
+	border: 1px solid var(--border);
+	border-left: 3px solid var(--violet);
+	border-radius: var(--radius-md);
+	padding: 1rem 1.1rem;
+	margin-bottom: .9rem;
+}
+
+.expediente-entry:last-child {
+	margin-bottom: 0;
+}
+
+.expediente-entry-header {
+	display: flex;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: .5rem;
+	margin-bottom: .6rem;
+	font-size: .8rem;
+}
+
+.expediente-fecha {
+	color: var(--text-muted);
+	display: flex;
+	align-items: center;
+	gap: .35rem;
+}
+
+.expediente-medico {
+	color: var(--accent);
+	font-weight: 600;
+	display: flex;
+	align-items: center;
+	gap: .35rem;
+}
+
+.expediente-entry p {
+	color: var(--text-primary);
+	font-size: .87rem;
+	margin: .35rem 0;
+	line-height: 1.5;
+}
+
+.expediente-entry p b {
+	color: var(--text-muted);
+	font-weight: 600;
+}
+
+.expediente-recetas {
+	margin-top: .6rem;
+	padding-top: .6rem;
+	border-top: 1px dashed var(--border-soft);
+	font-size: .85rem;
+	color: var(--text-primary);
+}
+
+.expediente-recetas ul {
+	margin: .4rem 0 0 1.2rem;
+	padding: 0;
+}
+
+.expediente-recetas li {
+	margin-bottom: .2rem;
+	color: var(--text-muted);
+}
+
+.expediente-empty {
+	text-align: center;
+	color: var(--text-muted);
+	padding: 2rem;
+	font-size: .9rem;
+}
+
+.modal-overlay {
+	display: none;
+	position: fixed;
+	inset: 0;
+	background: rgba(5, 7, 11, .75);
+	align-items: center;
+	justify-content: center;
+	z-index: 9999;
+}
+
+.modal-box {
+	background: var(--bg-panel);
+	border: 1px solid var(--border);
+	width: 390px;
+	border-radius: var(--radius-lg);
+	padding: 1.8rem;
+	text-align: center;
+	box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.65);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.modal-overlay[style*="flex"] .modal-box {
+		animation: modal-pop .3s cubic-bezier(.16, 1, .3, 1) both;
+	}
+}
+
+@keyframes modal-pop {
+	from {
+		opacity: 0;
+		transform: scale(.95) translateY(8px);
+	}
+
+	to {
+		opacity: 1;
+		transform: scale(1) translateY(0);
+	}
+}
+
+.modal-icon {
+	width: 56px;
+	height: 56px;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin: 0 auto .9rem;
+	font-size: 1.4rem;
+}
+
+.modal-icon.success {
+	background: var(--success-soft);
+	color: #6ee7b7;
+}
+
+.modal-icon.danger {
+	background: var(--danger-soft);
+	color: #fca5a5;
+}
+
+.modal-box h3 {
+	font-family: var(--font-display);
+	color: var(--text-primary);
+	font-size: 1.2rem;
+	margin-bottom: .5rem;
+}
+
+.modal-box p {
+	color: var(--text-muted);
+	font-size: .88rem;
+	margin-bottom: 1.3rem;
+}
+
+.modal-actions {
+	display: flex;
+	justify-content: center;
+	gap: .75rem;
+}
+
+.btn-modal-confirm,
+.btn-modal-cancel {
+	border: none;
+	border-radius: var(--radius-sm);
+	padding: .7rem 1.1rem;
+	font-weight: 600;
+	font-family: var(--font-body);
+	cursor: pointer;
+	transition: filter .2s ease;
+}
+
+.btn-modal-confirm:hover,
+.btn-modal-cancel:hover {
+	filter: brightness(1.1);
+}
+
+.btn-modal-confirm {
+	background: var(--clinical);
+	color: white;
+}
+
+.btn-modal-cancel {
+	background: var(--bg-elevated);
+	color: var(--text-primary);
+	border: 1px solid var(--border);
+}
+
+.section-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: .75rem;
+	margin-bottom: 1rem;
+}
+
+.btn-add-receta {
+	border: none;
+	background: var(--accent);
+	color: white;
+	border-radius: var(--radius-sm);
+	padding: .6rem .9rem;
+	font-weight: 600;
+	font-family: var(--font-body);
+	cursor: pointer;
+	transition: filter .2s ease;
+}
+
+.btn-add-receta:hover {
+	filter: brightness(1.1);
+}
+
+.receta-item {
+	position: relative;
+	background: var(--bg-input);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-md);
+	padding: 1.1rem;
+	margin-bottom: 1rem;
+	transform-origin: top;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.receta-item {
+		animation: rise-in .3s ease both;
+	}
+}
+
+.btn-remove-receta {
+	position: absolute;
+	top: .75rem;
+	right: .75rem;
+	border: none;
+	background: var(--danger-soft);
+	color: #fca5a5;
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	cursor: pointer;
+	font-weight: 700;
+	transition: filter .2s ease;
+}
+
+.btn-remove-receta:hover {
+	filter: brightness(1.2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.attention-card {
+		opacity: 0;
+		animation: rise-in .5s ease .2s both;
+	}
+}
+
+@media (max-width: 800px) {
+	.form-grid {
+		grid-template-columns: 1fr;
+	}
+}

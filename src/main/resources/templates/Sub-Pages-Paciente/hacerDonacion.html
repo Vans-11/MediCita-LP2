@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+	<link rel="stylesheet" th:href="@{/css/Sub-Pages-Paciente-Css/hacerDonacion.css}">
+
+	<div class="fade-in">
+		<div class="donacion-header">
+			<i class="fas fa-hand-holding-heart header-icon"></i>
+			<h2>Apoya a tu Médico Favorito</h2>
+			<p>Tu contribución voluntaria va directamente al especialista que eliges, como agradecimiento por su
+				excelente servicio y dedicación a tu salud.</p>
+		</div>
+
+		<div class="donacion-container">
+			<form th:action="@{/paciente/donar}" method="post" class="donacion-form">
+
+				<div class="form-group-donacion">
+					<label><i class="fas fa-user-md"></i> Médico al que deseas apoyar</label>
+					<select name="idDoctorUsuario" required>
+						<option value="" disabled th:selected="${idDoctorSeleccionado == null}">Selecciona al doctor...
+						</option>
+
+						<option th:each="m : ${medicos}" th:value="${m.objUsuario.id_usuario}"
+							th:text="${'Dr(a). ' + m.objUsuario.nombre + ' ' + m.objUsuario.apellido + ' (' + m.objEspecialidad.nombre + ')'}"
+							th:selected="${idDoctorSeleccionado != null and m.objUsuario.id_usuario == idDoctorSeleccionado}">
+						</option>
+					</select>
+				</div>
+
+				<div class="form-group-donacion">
+					<label><i class="fas fa-donate"></i> Monto de Donación (S/.)</label>
+					<input type="number" name="monto" min="1" max="99999" step="0.50" placeholder="Ej: 50.00" required>
+				</div>
+
+				<div class="form-group-donacion">
+					<label><i class="fas fa-wallet"></i> Método de Pago</label>
+					<select name="metodoPago" required>
+						<option value="" disabled selected>Selecciona una opción...</option>
+						<option value="TARJETA">Tarjeta de Crédito / Débito</option>
+						<option value="YAPE">Yape</option>
+						<option value="PLIN">Plin</option>
+						<option value="EFECTIVO">Depósito en Efectivo / Agente</option>
+					</select>
+				</div>
+
+				<div class="form-group-donacion">
+					<label><i class="fas fa-envelope-open-text"></i> Mensaje de Agradecimiento</label>
+					<textarea name="mensaje" rows="2"
+						placeholder="Déjale unas palabras de aliento al doctor..."></textarea>
+				</div>
+
+				<button type="submit" class="btn-donar">
+					<i class="fas fa-heart"></i> Enviar Donación Directa
+				</button>
+			</form>
+
+			<div class="donacion-info">
+				<i class="fas fa-shield-alt" style="font-size: 2rem; color: #4ade80; margin-bottom: 10px;"></i>
+				<h4>Pago 100% Seguro</h4>
+				<p>Toda la información de tu transacción está cifrada. El monto será transferido directamente al
+					especialista seleccionado.</p>
+			</div>
+		</div>
+	</div>
+</body>
+
+</html>

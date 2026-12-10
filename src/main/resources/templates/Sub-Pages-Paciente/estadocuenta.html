@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+	<link rel="stylesheet" th:href="@{/css/Sub-Pages-Paciente-Css/listadoHistorialReceta.css}">
+	<div class="fade-in">
+		<div class="hs-section-title"><i class="fas fa-file-invoice-dollar"></i> Mi Estado de Cuenta</div>
+		<p style="color: #888; margin-bottom: 20px;">Historial transparente de tu inversión en salud y aportes
+			voluntarios.</p>
+
+		<div
+			style="background: #1e1e2d; border: 1px solid #2b2b40; padding: 20px 25px; border-radius: 12px; margin-bottom: 25px; display: flex; align-items: center; gap: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.3);">
+			<div
+				style="width: 60px; height: 60px; background: #151521; border-radius: 50%; display: flex; justify-content: center; align-items: center; border: 2px solid #10b981;">
+				<i class="fas fa-wallet" style="font-size: 1.8rem; color: #10b981;"></i>
+			</div>
+			<div>
+				<p
+					style="color: #888; font-size: 0.85rem; font-weight: bold; text-transform: uppercase; margin-bottom: 2px; letter-spacing: 1px;">
+					Total Gastado / Aportado</p>
+				<h2 style="color: #fff; margin: 0; font-size: 1.8rem;">S/ <span th:text="${totalGastado}">0.00</span>
+				</h2>
+			</div>
+		</div>
+
+		<div class="hs-card" style="overflow-x: auto;">
+			<table class="hs-table" style="min-width: 700px;">
+				<thead>
+					<tr>
+						<th>Tipo de Gasto</th>
+						<th>Fecha y Hora</th>
+						<th>Detalle / Motivo</th>
+						<th>Destinatario</th>
+						<th>Método</th>
+						<th>Monto Pagado</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="t : ${transacciones}">
+						<td>
+							<span th:if="${t.tipo == 'Consulta'}"
+								style="background: #151521; color:#3b82f6; padding:4px 10px; border-radius:6px; font-size:0.8rem; font-weight:bold; border:1px solid #1e3a8a;"><i
+									class="fas fa-stethoscope"></i> Cita Médica</span>
+							<span th:if="${t.tipo == 'Donación'}"
+								style="background: #332b14; color:#facc15; padding:4px 10px; border-radius:6px; font-size:0.8rem; font-weight:bold; border:1px solid #854d0e;"><i
+									class="fas fa-hand-holding-heart"></i> Donación</span>
+						</td>
+						<td style="color: #b6d7ff; font-weight: 500;" th:text="${t.fechaString}"></td>
+						<td th:text="${t.detalle}"></td>
+						<td th:text="${t.destino}"></td>
+						<td><span style="color:#888; font-size:0.85rem; text-transform: uppercase;"
+								th:text="${t.metodoPago}"></span></td>
+						<td><strong style="color:#10b981; font-size: 1.05rem;">S/ <span
+									th:text="${#numbers.formatDecimal(t.monto, 1, 2)}"></span></strong></td>
+					</tr>
+					<tr th:if="${#lists.isEmpty(transacciones)}">
+						<td colspan="6" class="empty" style="text-align: center; color: #888; padding: 30px;">
+							<i class="fas fa-receipt"
+								style="font-size: 2rem; margin-bottom: 10px; display: block; opacity: 0.5;"></i>
+							Aún no tienes registros de pagos ni donaciones.
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+</body>
+
+</html>

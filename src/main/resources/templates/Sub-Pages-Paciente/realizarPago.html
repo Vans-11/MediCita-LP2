@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+	<link rel="stylesheet" th:href="@{/css/Sub-Pages-Paciente-Css/realizarPago.css}">
+
+	<div class="fade-in">
+		<div class="pago-header">
+			<i class="fas fa-file-invoice-dollar header-icon"></i>
+			<h2>Confirmar Pago de Consulta</h2>
+			<p>Por favor, completa el pago para asegurar tu turno médico. Una vez confirmado, el estado cambiará a
+				RESERVA.</p>
+		</div>
+
+		<div class="pago-container">
+			<div class="pago-resumen">
+				<h4 style="color: #b6d7ff; margin-bottom: 15px;"><i class="fas fa-clipboard-list"></i> Resumen de
+					Atención</h4>
+
+				<div class="resumen-item">
+					<span class="resumen-label">Especialidad:</span>
+					<span class="resumen-valor" th:text="${pagoInfo.especialidad}"></span>
+				</div>
+				<div class="resumen-item">
+					<span class="resumen-label">Médico:</span>
+					<span class="resumen-valor" th:text="${pagoInfo.nombreMedico}"></span>
+				</div>
+				<div class="resumen-item">
+					<span class="resumen-label">Fecha y Hora:</span>
+					<span class="resumen-valor"
+						th:text="${#temporals.format(pagoInfo.fechaCita, 'dd/MM/yyyy hh:mm a')}"></span>
+				</div>
+
+				<hr style="border-color: #3b3b54; margin: 20px 0;">
+
+				<div class="resumen-item" style="font-size: 1.2rem;">
+					<span class="resumen-label" style="color: #fff;">Total a Pagar:</span>
+					<span class="resumen-valor" style="color: #4ade80; font-weight: bold;">S/. <span
+							th:text="${pagoInfo.monto}">50.00</span></span>
+				</div>
+			</div>
+
+			<form th:action="@{/paciente/procesar-pago}" method="post" class="pago-form">
+				<input type="hidden" name="idCita" th:value="${pagoInfo.idCita}">
+				<input type="hidden" name="monto" th:value="${pagoInfo.monto}">
+
+				<div class="form-group-pago">
+					<label><i class="fas fa-wallet"></i> Selecciona tu Método de Pago</label>
+					<select name="metodoPago" required>
+						<option value="" disabled selected>Selecciona una opción...</option>
+						<option value="TARJETA">Tarjeta de Crédito / Débito</option>
+						<option value="YAPE">Yape</option>
+						<option value="PLIN">Plin</option>
+					</select>
+				</div>
+
+				<div class="pago-seguro-box">
+					<i class="fas fa-lock"></i> Pago 100% encriptado y seguro
+				</div>
+
+				<button type="submit" class="btn-pagar">
+					<i class="fas fa-check-circle"></i> Confirmar y Pagar
+				</button>
+			</form>
+		</div>
+	</div>
+</body>
+
+</html>

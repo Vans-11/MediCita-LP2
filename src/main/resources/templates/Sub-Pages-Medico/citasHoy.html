@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>MediCita - Citas de Hoy</title>
+
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<link rel="stylesheet" th:href="@{/css/Sub-Pages-Medico-Css/principalMedico.css}">
+	<link rel="stylesheet" th:href="@{/css/Sub-Pages-Medico-Css/citasHoy.css}">
+</head>
+
+<body>
+
+	<div class="vitals-field" aria-hidden="true">
+		<svg viewBox="0 0 1200 140" preserveAspectRatio="none">
+			<path class="ekg-line"
+				d="M0,70 L160,70 L185,70 L200,20 L215,120 L230,70 L260,70 L290,70 L305,55 L320,70 L420,70 L440,70 L455,20 L470,120 L485,70 L515,70 L600,70 L900,70 L920,70 L935,20 L950,120 L965,70 L995,70 L1200,70" />
+			<path class="ekg-line delay"
+				d="M0,70 L160,70 L185,70 L200,20 L215,120 L230,70 L260,70 L290,70 L305,55 L320,70 L420,70 L440,70 L455,20 L470,120 L485,70 L515,70 L600,70 L900,70 L920,70 L935,20 L950,120 L965,70 L995,70 L1200,70" />
+		</svg>
+	</div>
+	<aside class="sidebar">
+		<div class="sb-brand">
+			<i class="fas fa-heartbeat"></i>
+			<span>MediCita</span>
+		</div>
+
+		<div class="sb-user">
+			<div class="sb-user-name">
+				<i class="fas fa-user-md"></i> Dr. <span th:text="${apellido}">Médico</span>
+			</div>
+			<div class="sb-user-role" th:text="${especialidad != null ? especialidad : 'Especialidad médica'}">
+				Especialidad médica
+			</div>
+		</div>
+
+		<span class="sb-section">Mi Consultorio</span>
+
+		<a class="sb-item" th:href="@{/medico/dashboard}">
+			<i class="fas fa-desktop"></i> Mi Escritorio
+		</a>
+
+		<a class="sb-item active" th:href="@{/medico/citas-hoy}">
+			<i class="fas fa-calendar-day"></i> Citas de Hoy
+		</a>
+
+		<a class="sb-item" th:href="@{/medico/agenda}">
+			<i class="fas fa-clock"></i> Mi Agenda (Horarios)
+		</a>
+
+		<a class="sb-item" th:href="@{/medico/turnos-libres}">
+			<i class="fas fa-calendar-plus"></i> Mis Turnos Libres
+		</a>
+
+		<div class="sb-divider"></div>
+
+		<span class="sb-section">Atención al Paciente</span>
+
+		<a class="sb-item" th:href="@{/medico/pacientes}">
+			<i class="fas fa-users"></i> Mis Pacientes
+		</a>
+
+		<a class="sb-item" th:href="@{/medico/historiales}">
+			<i class="fas fa-notes-medical"></i> Historiales Clínicos
+		</a>
+
+		<div class="sb-divider"></div>
+
+		<span class="sb-section">Mi Cuenta</span>
+
+		<a class="sb-item" th:href="@{/medico/reconocimientos}">
+			<i class="fas fa-heart"></i> Mis Reconocimientos
+		</a>
+
+		<a class="sb-item" th:href="@{/medico/ajustes}">
+			<i class="fas fa-cog"></i> Ajustes Médico
+		</a>
+
+		<div class="sb-logout">
+			<form th:action="@{/logout}" method="post">
+				<button type="submit" class="btn-logout">
+					<i class="fas fa-sign-out-alt"></i> Salir del turno
+				</button>
+			</form>
+		</div>
+	</aside>
+
+	<main class="main">
+
+		<div class="topbar">
+			<div>
+				<h1><i class="fas fa-calendar-day"></i> Citas de Hoy</h1>
+				<p>Dr(a). <span th:text="${nombre + ' ' + apellido}">Demo</span> — pacientes agendados</p>
+			</div>
+		</div>
+
+		<div class="section-title">
+			<i class="fas fa-list-ul"></i> Lista de pacientes citados
+		</div>
+
+		<div class="filter-box">
+			<div class="search-wrap">
+				<i class="fas fa-search"></i>
+				<input type="text" id="buscarPaciente" placeholder="Buscar por paciente, motivo o estado...">
+			</div>
+
+			<select id="filtroEstado">
+				<option value="">Todos los estados</option>
+				<option value="PENDIENTE">Pendiente</option>
+				<option value="RESERVA">Reserva</option>
+			</select>
+
+			<select id="ordenFecha">
+				<option value="recientes">Más recientes primero</option>
+				<option value="antiguas">Más antiguas primero</option>
+			</select>
+		</div>
+
+		<div class="citas-grid" th:if="${citasHoy != null and !citasHoy.isEmpty()}">
+
+			<div class="cita-card"
+				th:each="cita : ${citasHoy}"
+				th:attr="data-paciente=${cita.nombrePaciente}, data-estado=${cita.estado}, data-motivo=${cita.motivo}, data-fecha=${cita.fecha}">
+
+				<div class="cita-header">
+					<h3><i class="fas fa-user-injured"></i> <span th:text="${cita.nombrePaciente}">Paciente</span></h3>
+					<span class="badge"
+						th:classappend="${cita.estado == 'PENDIENTE'} ? ' badge-red' : (${cita.estado == 'AUSENTE'} ? ' badge-gray' : ' badge-yellow')"
+						th:text="${cita.estado}">Estado</span>
+				</div>
+
+				<div class="cita-info">
+					<p><i class="fas fa-calendar"></i> <b>Fecha:</b> <span th:text="${cita.fecha}">2026-06-28</span></p>
+					<p><i class="fas fa-clock"></i> <b>Horario:</b>
+						<span th:text="${cita.horaInicio}">11:00</span> -
+						<span th:text="${cita.horaFin}">11:30</span>
+					</p>
+					<p><i class="fas fa-comment-medical"></i> <b>Motivo:</b> <span th:text="${cita.motivo}">Motivo</span></p>
+				</div>
+
+				<div class="cita-actions">
+					<a th:if="${cita.estado == 'RESERVA'}"
+					   th:href="@{/medico/atender-paciente/{id}(id=${cita.idCita})}"
+					   class="btn-action btn-orange">
+
+					    <i class="fas fa-user-md"></i>
+					    Atender paciente
+
+					</a>
+					
+					<button th:if="${cita.estado == 'PENDIENTE'}"
+						type="button"
+						class="btn-action btn-disabled"
+						onclick="abrirModalPago()">
+						<i class="fas fa-lock"></i> Pago pendiente
+					</button>
+
+					<button type="button"
+						class="btn-action btn-gray"
+						th:attr="onclick=|abrirModalAusente('${cita.idCita}')|">
+						<i class="fas fa-user-clock"></i> No asistió
+					</button>
+
+					<button type="button"
+						class="btn-action btn-red"
+						th:attr="onclick=|abrirModalCancelar('${cita.idCita}')|">
+						<i class="fas fa-times"></i> Cancelar
+					</button>
+				</div>
+			</div>
+		</div>
+
+		<div class="empty-card" th:if="${citasHoy == null or citasHoy.isEmpty()}">
+			<h3><i class="fas fa-info-circle"></i> Sin citas pendientes</h3>
+			<p>No tienes pacientes agendados actualmente.</p>
+			<a th:href="@{/medico/dashboard}" class="btn-action btn-blue">Volver al panel</a>
+		</div>
+		<div class="modal-overlay" id="modalConfirmacion">
+			<div class="modal-box">
+				<div class="modal-icon" id="modalIcono">
+					<i class="fas fa-question-circle"></i>
+				</div>
+
+				<h3 id="modalTitulo">Confirmar acción</h3>
+				<p id="modalMensaje">¿Estás seguro?</p>
+
+				<div class="modal-actions">
+					<a id="btnConfirmarModal" href="#" class="btn-modal-confirm">
+						Sí, continuar
+					</a>
+
+					<button type="button" class="btn-modal-cancel" onclick="cerrarModal()">
+						No, volver
+					</button>
+				</div>
+			</div>
+		</div>
+
+		<div class="modal-overlay" id="modalPago">
+			<div class="modal-box">
+				<div class="modal-icon warning">
+					<i class="fas fa-lock"></i>
+				</div>
+
+				<h3>No se puede atender</h3>
+				<p>Esta cita aún está pendiente de pago. El paciente debe pagar antes de ser atendido.</p>
+
+				<div class="modal-actions">
+					<button type="button" class="btn-modal-cancel" onclick="cerrarModalPago()">
+						Entendido
+					</button>
+				</div>
+			</div>
+		</div>
+	</main>
+
+	<script>
+		function abrirModalCancelar(idCita) {
+				document.getElementById("modalTitulo").innerText = "Cancelar cita";
+				document.getElementById("modalMensaje").innerText = "¿Estás seguro de cancelar esta cita médica?";
+				document.getElementById("modalIcono").className = "modal-icon danger";
+				document.getElementById("btnConfirmarModal").href = "/medico/cancelar-cita/" + idCita;
+				document.getElementById("modalConfirmacion").style.display = "flex";
+			}
+
+			function abrirModalAusente(idCita) {
+				document.getElementById("modalTitulo").innerText = "Marcar como no asistió";
+				document.getElementById("modalMensaje").innerText = "¿Confirmas que el paciente no se presentó a esta cita?";
+				document.getElementById("modalIcono").className = "modal-icon warning";
+				document.getElementById("btnConfirmarModal").href = "/medico/marcar-ausente/" + idCita;
+				document.getElementById("modalConfirmacion").style.display = "flex";
+			}
+
+			function abrirModalPago() {
+				document.getElementById("modalPago").style.display = "flex";
+			}
+
+			function cerrarModal() {
+				document.getElementById("modalConfirmacion").style.display = "none";
+			}
+
+			function cerrarModalPago() {
+				document.getElementById("modalPago").style.display = "none";
+			}
+			const buscar = document.getElementById("buscarPaciente");
+				const filtroEstado = document.getElementById("filtroEstado");
+				const ordenFecha = document.getElementById("ordenFecha");
+				const contenedor = document.querySelector(".citas-grid");
+
+				function filtrarYOrdenarCitas() {
+					const texto = buscar.value.toLowerCase();
+					const estado = filtroEstado.value;
+					const orden = ordenFecha.value;
+
+					let cards = Array.from(document.querySelectorAll(".cita-card"));
+
+					cards.forEach(card => {
+						const paciente = card.dataset.paciente.toLowerCase();
+						const motivo = card.dataset.motivo.toLowerCase();
+						const estadoCard = card.dataset.estado;
+						const estadoTexto = estadoCard.toLowerCase();
+
+						const coincideTexto =
+							paciente.includes(texto) ||
+							motivo.includes(texto) ||
+							estadoTexto.includes(texto);
+
+						const coincideEstado = estado === "" || estadoCard === estado;
+
+						card.style.display = coincideTexto && coincideEstado ? "block" : "none";
+					});
+
+					cards.sort((a, b) => {
+						const fechaA = new Date(a.dataset.fecha);
+						const fechaB = new Date(b.dataset.fecha);
+
+						if (orden === "recientes") {
+							return fechaB - fechaA;
+						} else {
+							return fechaA - fechaB;
+						}
+					});
+
+					cards.forEach(card => contenedor.appendChild(card));
+				}
+
+				buscar.addEventListener("input", filtrarYOrdenarCitas);
+				filtroEstado.addEventListener("change", filtrarYOrdenarCitas);
+				ordenFecha.addEventListener("change", filtrarYOrdenarCitas);
+	</script>
+	
+</body>
+
+</html>

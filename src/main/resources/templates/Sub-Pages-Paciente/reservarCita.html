@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+	<link rel="stylesheet" th:href="@{/css/Sub-Pages-Paciente-Css/reservarCita.css}">
+	<div class="fade-in">
+		<div class="rc-section-title">
+			<i class="fas fa-calendar-plus"></i> Reservar Nueva Cita
+		</div>
+		<p style="color: #888; margin-bottom: 1.5rem;">Selecciona el horario de tu preferencia y describe el motivo de
+			tu consulta médica.</p>
+
+		<div class="search-container">
+			<i class="fas fa-search"></i>
+			<input type="text" id="buscadorReservas" class="search-input"
+				placeholder="Buscar por especialidad, doctor o fecha (Ej. Cardiología, Perez, 28/06)..."
+				oninput="filtrarReservas()">
+		</div>
+
+		<div class="rc-grid" id="contenedorTarjetas" th:if="${!#lists.isEmpty(horarios)}">
+			<div th:each="h : ${horarios}" class="rc-card">
+				<div class="rc-card-header">
+					<span class="rc-especialidad" th:text="${h.especialidad}"></span>
+					<span class="rc-fecha"><i class="fas fa-calendar-day"></i> <span
+							th:text="${#temporals.format(h.fecha, 'dd/MM/yyyy')}"></span></span>
+				</div>
+				<div class="rc-card-body">
+					<h4 th:text="${h.nombreMedico}"></h4>
+					<div class="rc-time">
+						<i class="fas fa-clock"></i>
+						<span th:text="${#temporals.format(h.horaInicio, 'HH:mm')}"></span> - <span
+							th:text="${#temporals.format(h.horaFin, 'HH:mm')}"></span>
+					</div>
+					<form th:action="@{/paciente/reservar}" method="post" class="rc-form">
+						<input type="hidden" name="idHorario" th:value="${h.idHorario}">
+						<textarea name="motivo" class="rc-input"
+							placeholder="Describe brevemente tus síntomas o motivo..." required
+							maxlength="250"></textarea>
+						<button type="submit" class="rc-btn"><i class="fas fa-check-circle"></i> Reservar Turno</button>
+					</form>
+				</div>
+			</div>
+		</div>
+		<div th:if="${#lists.isEmpty(horarios)}"
+			style="background: #1e1e2d; padding: 20px; border-radius: 10px; color: #888; text-align: center; border: 1px dashed #2b2b40;">
+			No hay horarios disponibles en este momento.
+		</div>
+	</div>
+
+	<script>
+		function filtrarReservas() {
+			const input = document.getElementById('buscadorReservas').value.toLowerCase();
+			const tarjetas = document.querySelectorAll('.rc-card');
+
+			tarjetas.forEach(tarjeta => {
+				const textoTarjeta = tarjeta.innerText.toLowerCase();
+				if (textoTarjeta.includes(input)) {
+					tarjeta.style.display = '';
+				} else {
+					tarjeta.style.display = 'none';
+				}
+			});
+		}
+	</script>
+</body>
+
+</html>

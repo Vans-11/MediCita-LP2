@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>MediCita - Ajustes Médico</title>
+
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<link rel="stylesheet" th:href="@{/css/Sub-Pages-Medico-Css/principalMedico.css}">
+	<link rel="stylesheet" th:href="@{/css/Sub-Pages-Medico-Css/ajustesMedico.css}">
+</head>
+
+<body>
+	<div class="vitals-field" aria-hidden="true">
+		<svg viewBox="0 0 1200 140" preserveAspectRatio="none">
+			<path class="ekg-line"
+				d="M0,70 L160,70 L185,70 L200,20 L215,120 L230,70 L260,70 L290,70 L305,55 L320,70 L420,70 L440,70 L455,20 L470,120 L485,70 L515,70 L600,70 L900,70 L920,70 L935,20 L950,120 L965,70 L995,70 L1200,70" />
+			<path class="ekg-line delay"
+				d="M0,70 L160,70 L185,70 L200,20 L215,120 L230,70 L260,70 L290,70 L305,55 L320,70 L420,70 L440,70 L455,20 L470,120 L485,70 L515,70 L600,70 L900,70 L920,70 L935,20 L950,120 L965,70 L995,70 L1200,70" />
+		</svg>
+	</div>
+
+	<aside class="sidebar">
+		<div class="sb-brand">
+			<i class="fas fa-heartbeat"></i>
+			<span>MediCita</span>
+		</div>
+
+		<div class="sb-user">
+			<div class="sb-user-name">
+				<i class="fas fa-user-md"></i> Dr. <span th:text="${apellido}">Médico</span>
+			</div>
+			<div class="sb-user-role" th:text="${especialidad}">Especialidad</div>
+		</div>
+
+		<span class="sb-section">Mi Consultorio</span>
+
+		<a class="sb-item" th:href="@{/medico/dashboard}">
+			<i class="fas fa-desktop"></i> Mi Escritorio
+		</a>
+
+		<a class="sb-item" th:href="@{/medico/citas-hoy}">
+			<i class="fas fa-calendar-day"></i> Citas de Hoy
+		</a>
+
+		<a class="sb-item" th:href="@{/medico/agenda}">
+			<i class="fas fa-clock"></i> Mi Agenda (Horarios)
+		</a>
+
+		<a class="sb-item" th:href="@{/medico/turnos-libres}">
+			<i class="fas fa-calendar-plus"></i> Mis Turnos Libres
+		</a>
+
+		<div class="sb-divider"></div>
+
+		<span class="sb-section">Atención al Paciente</span>
+
+		<a class="sb-item" th:href="@{/medico/pacientes}">
+			<i class="fas fa-users"></i> Mis Pacientes
+		</a>
+
+		<a class="sb-item" th:href="@{/medico/historiales}">
+			<i class="fas fa-notes-medical"></i> Historiales Clínicos
+		</a>
+
+		<div class="sb-divider"></div>
+
+		<span class="sb-section">Mi Cuenta</span>
+
+		<a class="sb-item" th:href="@{/medico/reconocimientos}">
+			<i class="fas fa-heart"></i> Mis Reconocimientos
+		</a>
+
+		<a class="sb-item active" th:href="@{/medico/ajustes}">
+			<i class="fas fa-cog"></i> Ajustes Médico
+		</a>
+
+		<div class="sb-logout">
+			<form th:action="@{/logout}" method="post">
+				<button type="submit" class="btn-logout">
+					<i class="fas fa-sign-out-alt"></i> Salir del turno
+				</button>
+			</form>
+		</div>
+	</aside>
+
+	<main class="main">
+
+		<div class="topbar">
+			<div>
+				<h1><i class="fas fa-cog"></i> Ajustes del Médico</h1>
+				<p>Actualiza tus datos profesionales. Algunos campos están protegidos.</p>
+			</div>
+		</div>
+
+		<div class="settings-card">
+
+			<form id="formAjustesMedico" th:action="@{/medico/ajustes}" method="post" th:object="${ajustesDTO}">
+
+				<input type="hidden" th:field="*{idUsuario}">
+				<input type="hidden" th:field="*{idMedico}">
+
+				<div class="settings-section">
+					<h3><i class="fas fa-user-edit"></i> Información del médico</h3>
+
+					<div class="settings-grid">
+
+						<div class="form-group">
+							<label>ID Usuario</label>
+							<input type="text" th:value="*{idUsuario}" disabled>
+						</div>
+
+						<div class="form-group">
+							<label>Rol</label>
+							<input type="text" th:value="*{rol}" disabled>
+						</div>
+
+						<div class="form-group">
+							<label>DNI</label>
+							<input type="text" th:value="*{dni}" disabled>
+						</div>
+
+						<div class="form-group">
+							<label>Email</label>
+							<input type="email" th:value="*{email}" disabled>
+						</div>
+
+						<div class="form-group">
+							<label>Nombre</label>
+							<input type="text" th:field="*{nombre}" required>
+						</div>
+
+						<div class="form-group">
+							<label>Apellido</label>
+							<input type="text" th:field="*{apellido}" required>
+						</div>
+
+						<div class="form-group">
+							<label>Nombre de usuario</label>
+							<input type="text" th:field="*{username}" required>
+						</div>
+
+						<div class="form-group">
+							<label>Contraseña</label>
+							<input type="text" th:field="*{password}" required>
+						</div>
+
+						<div class="form-group">
+							<label>CMP</label>
+							<input type="text" th:field="*{cmp}" required>
+						</div>
+
+						<div class="form-group">
+							<label>Especialidad</label>
+							<select th:field="*{idEspecialidad}" required>
+								<option value="">Selecciona especialidad</option>
+								<option th:each="esp : ${especialidades}"
+									th:value="${esp.id_especialidad}"
+									th:text="${esp.nombre}">
+									Especialidad
+								</option>
+							</select>
+						</div>
+
+					</div>
+				</div>
+
+				<div class="settings-actions">
+					<button type="button" class="btn-save" onclick="abrirModalGuardar()">
+						<i class="fas fa-save"></i> Guardar cambios
+					</button>
+
+					<a th:href="@{/medico/dashboard}" class="btn-cancel">
+						<i class="fas fa-arrow-left"></i> Volver
+					</a>
+				</div>
+
+			</form>
+
+		</div>
+
+	</main>
+
+	<div class="modal-overlay" id="modalGuardar">
+		<div class="modal-box">
+			<div class="modal-icon success">
+				<i class="fas fa-question-circle"></i>
+			</div>
+
+			<h3>Guardar cambios</h3>
+			<p>¿Estás seguro de actualizar tus datos médicos?</p>
+
+			<div class="modal-actions">
+				<button type="button" class="btn-modal-confirm" onclick="document.getElementById('formAjustesMedico').submit()">
+					Sí, guardar
+				</button>
+
+				<button type="button" class="btn-modal-cancel" onclick="cerrarModalGuardar()">
+					No, volver
+				</button>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		function abrirModalGuardar() {
+			document.getElementById("modalGuardar").style.display = "flex";
+		}
+
+		function cerrarModalGuardar() {
+			document.getElementById("modalGuardar").style.display = "none";
+		}
+	</script>
+</body>
+
+</html>

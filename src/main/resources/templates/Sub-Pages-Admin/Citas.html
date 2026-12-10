@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<title>MediCita – Citas</title>
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<link rel="stylesheet" th:href="@{/css/Sub-Pages-Admin-Css/citasAdmin.css}">
+</head>
+
+<body>
+	<div class="vitals-field" aria-hidden="true">
+		<svg viewBox="0 0 1200 140" preserveAspectRatio="none">
+			<path class="ekg-line"
+				d="M0,70 L160,70 L185,70 L200,20 L215,120 L230,70 L260,70 L290,70 L305,55 L320,70 L420,70 L440,70 L455,20 L470,120 L485,70 L515,70 L600,70 L900,70 L920,70 L935,20 L950,120 L965,70 L995,70 L1200,70" />
+			<path class="ekg-line delay"
+				d="M0,70 L160,70 L185,70 L200,20 L215,120 L230,70 L260,70 L290,70 L305,55 L320,70 L420,70 L440,70 L455,20 L470,120 L485,70 L515,70 L600,70 L900,70 L920,70 L935,20 L950,120 L965,70 L995,70 L1200,70" />
+		</svg>
+	</div>
+	<aside class="sidebar">
+		<div class="sb-brand"><i class="fas fa-hospital-alt"></i><span>MediCita</span></div>
+		<div class="sb-user">
+			<div class="sb-user-name"><i class="fas fa-user-shield"></i> <span
+					th:text="${nombre + ' ' + apellido}">Admin</span></div>
+			<div class="sb-user-role">Administrador del sistema</div>
+		</div>
+		<span class="sb-section">Gestión Clínica</span>
+		<a class="sb-item" th:href="@{/admin/dashboard}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+		<a class="sb-item" th:href="@{/admin/pacientes}"><i class="fas fa-users"></i> Pacientes</a>
+		<a class="sb-item" th:href="@{/admin/medicos}"><i class="fas fa-user-md"></i> Médicos</a>
+		<a class="sb-item" th:href="@{/admin/especialidades}"><i class="fas fa-stethoscope"></i> Especialidades</a>
+		<a class="sb-item" th:href="@{/admin/horarios}"><i class="fas fa-clock"></i> Horarios Médicos</a>
+		<a class="sb-item" th:href="@{/admin/reportes}"><i class="fas fa-chart-pie"></i> Reportes y Farmacia</a>
+		<div class="sb-divider"></div>
+		<span class="sb-section">Auditoría Operativa</span>
+		<a class="sb-item active" th:href="@{/admin/citas}"><i class="fas fa-calendar-check"></i> Todas las Citas</a>
+		<a class="sb-item" th:href="@{/admin/finanzas}"><i class="fas fa-file-invoice-dollar"></i> Ingresos y Pagos</a>
+		<a class="sb-item" th:href="@{/admin/donaciones}"><i class="fas fa-hand-holding-dollar"></i> Donaciones</a>
+		<div class="sb-logout">
+			<form th:action="@{/logout}" method="post"><button type="submit" class="btn-logout"><i
+						class="fas fa-sign-out-alt"></i> Cerrar Sesión</button></form>
+		</div>
+	</aside>
+
+	<main class="main">
+		<div class="topbar">
+			<div>
+				<h1><i class="fas fa-calendar-check"></i> Auditoría de Citas</h1>
+				<p>Visualiza todas las reservas del sistema</p>
+			</div>
+			<a th:href="@{/admin/dashboard}" class="btn-back"><i class="fas fa-arrow-left"></i> Volver</a>
+		</div>
+		<div class="card-table">
+			<div class="table-header">
+				<span><i class="fas fa-list"></i> Todas las Citas</span>
+				<input type="text" id="buscador" placeholder="Buscar..." oninput="filtrar('tablaCitas')">
+			</div>
+			<div class="table-wrap">
+				<table id="tablaCitas">
+					<thead>
+						<tr>
+							<th>#</th>
+							<th>Paciente</th>
+							<th>Médico</th>
+							<th>Especialidad</th>
+							<th>Fecha/Hora</th>
+							<th>Motivo</th>
+							<th>Estado</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="c, s : ${citas}">
+							<td th:text="${s.index + 1}"></td>
+							<td th:text="${c.paciente}"></td>
+							<td th:text="${c.medico}"></td>
+							<td th:text="${c.especialidad}"></td>
+							<td th:text="${c.fechaHora}"></td>
+							<td th:text="${c.motivo}"></td>
+							<td>
+								<span th:switch="${c.estado}">
+									<span th:case="'PENDIENTE'" class="badge badge-warn">Pendiente</span>
+									<span th:case="'RESERVA'" class="badge badge-warn">Reserva</span>
+									<span th:case="'ATENDIDA'" class="badge badge-active">Atendida</span>
+									<span th:case="'CANCELADA'" class="badge badge-inactive">Cancelada</span>
+									<span th:case="*" class="badge" th:text="${c.estado}"></span>
+								</span>
+							</td>
+						</tr>
+						<tr th:if="${#lists.isEmpty(citas)}">
+							<td colspan="7" class="empty">No hay citas registradas.</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</main>
+	<script>
+		function filtrar(id) {
+			const val = document.getElementById('buscador').value.toLowerCase();
+			document.querySelectorAll('#' + id + ' tbody tr').forEach(tr => {
+				tr.style.display = tr.textContent.toLowerCase().includes(val) ? '' : 'none';
+			});
+		}
+	</script>
+</body>
+
+</html>

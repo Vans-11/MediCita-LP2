@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>MediCita - Panel Admin</title>
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<link rel="stylesheet" th:href="@{/css/Sub-Pages-Admin-Css/principalAdmin.css}">
+</head>
+
+<body>
+	<div class="vitals-field" aria-hidden="true">
+		<svg viewBox="0 0 1200 140" preserveAspectRatio="none">
+			<path class="ekg-line"
+				d="M0,70 L160,70 L185,70 L200,20 L215,120 L230,70 L260,70 L290,70 L305,55 L320,70 L420,70 L440,70 L455,20 L470,120 L485,70 L515,70 L600,70 L900,70 L920,70 L935,20 L950,120 L965,70 L995,70 L1200,70" />
+			<path class="ekg-line delay"
+				d="M0,70 L160,70 L185,70 L200,20 L215,120 L230,70 L260,70 L290,70 L305,55 L320,70 L420,70 L440,70 L455,20 L470,120 L485,70 L515,70 L600,70 L900,70 L920,70 L935,20 L950,120 L965,70 L995,70 L1200,70" />
+		</svg>
+	</div>
+	<aside class="sidebar">
+		<div class="sb-brand"><i class="fas fa-hospital-alt"></i><span>MediCita</span></div>
+		<div class="sb-user">
+			<div class="sb-user-name"><i class="fas fa-user-shield"></i> <span
+					th:text="${nombre + ' ' + apellido}">Admin</span></div>
+			<div class="sb-user-role">Administrador del sistema</div>
+		</div>
+		<span class="sb-section">Gestión Clínica</span>
+		<a class="sb-item active" th:href="@{/admin/dashboard}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+		<a class="sb-item" th:href="@{/admin/pacientes}"><i class="fas fa-users"></i> Pacientes</a>
+		<a class="sb-item" th:href="@{/admin/medicos}"><i class="fas fa-user-md"></i> Médicos</a>
+		<a class="sb-item" th:href="@{/admin/especialidades}"><i class="fas fa-stethoscope"></i> Especialidades</a>
+		<a class="sb-item" th:href="@{/admin/horarios}"><i class="fas fa-clock"></i> Horarios Médicos</a>
+		<a class="sb-item" th:href="@{/admin/reportes}"><i class="fas fa-chart-pie"></i> Reportes y Farmacia</a>
+
+		<div class="sb-divider"></div>
+		<span class="sb-section">Auditoría Operativa</span>
+		<a class="sb-item" th:href="@{/admin/citas}"><i class="fas fa-calendar-check"></i> Todas las Citas</a>
+		<a class="sb-item" th:href="@{/admin/finanzas}"><i class="fas fa-file-invoice-dollar"></i> Ingresos y Pagos</a>
+		<a class="sb-item" th:href="@{/admin/donaciones}"><i class="fas fa-hand-holding-dollar"></i> Donaciones</a>
+		<div class="sb-logout">
+			<form th:action="@{/logout}" method="post"><button type="submit" class="btn-logout"><i
+						class="fas fa-sign-out-alt"></i> Cerrar Sesión</button></form>
+		</div>
+	</aside>
+
+	<main class="main">
+		<div class="topbar">
+			<div>
+				<h1><i class="fas fa-tachometer-alt"></i> Panel de Administración</h1>
+				<p>Bienvenido, <span th:text="${nombre}">Admin</span> — Gestión global de la clínica MediCita</p>
+			</div>
+		</div>
+		<div th:if="${msg}" class="alert alert-success"><i class="fas fa-check-circle"></i> <span
+				th:text="${msg}"></span></div>
+		<div th:if="${error}" class="alert alert-error"><i class="fas fa-exclamation-triangle"></i> <span
+				th:text="${error}"></span></div>
+
+		<div class="stats-grid">
+			<div class="stat-card">
+				<div class="stat-icon blue"><i class="fas fa-users"></i></div>
+				<div>
+					<div class="stat-value" th:text="${totalPacientes != null ? totalPacientes : '0'}">0</div>
+					<div class="stat-label">Pacientes activos</div>
+				</div>
+			</div>
+			<div class="stat-card">
+				<div class="stat-icon green"><i class="fas fa-user-md"></i></div>
+				<div>
+					<div class="stat-value" th:text="${totalMedicos != null ? totalMedicos : '0'}">0</div>
+					<div class="stat-label">Médicos en staff</div>
+				</div>
+			</div>
+			<div class="stat-card">
+				<div class="stat-icon purple"><i class="fas fa-stethoscope"></i></div>
+				<div>
+					<div class="stat-value" th:text="${totalEspecialidades != null ? totalEspecialidades : '0'}">0</div>
+					<div class="stat-label">Especialidades</div>
+				</div>
+			</div>
+			<div class="stat-card">
+				<div class="stat-icon yellow"><i class="fas fa-money-bill-wave"></i></div>
+				<div>
+					<div class="stat-value">S/ <span th:text="${ingresosMes != null ? ingresosMes : '0.00'}">0.00</span>
+					</div>
+					<div class="stat-label">Ingresos totales</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="section-title"><i class="fas fa-bolt"></i> Módulos Rápidos</div>
+		<div class="actions-grid">
+			<div class="action-card teal">
+				<h3><i class="fas fa-chart-pie"></i> Reportes</h3>
+				<p>Visualiza el rendimiento financiero y operativo de la clínica.</p>
+				<a th:href="@{/admin/reportes}" class="btn-action btn-teal">Ver Métricas</a>
+			</div>
+			<div class="action-card blue">
+				<h3><i class="fas fa-clock"></i> Horarios</h3>
+				<p>Genera turnos masivos de atención para el staff médico.</p>
+				<a th:href="@{/admin/horarios}" class="btn-action btn-blue">Gestionar Turnos</a>
+			</div>
+			<div class="action-card purple">
+				<h3><i class="fas fa-stethoscope"></i> Especialidades</h3>
+				<p>Crear, editar o dar de baja áreas médicas de la clínica.</p>
+				<a th:href="@{/admin/especialidades}" class="btn-action btn-purple">Gestionar Áreas</a>
+			</div>
+			<div class="action-card green">
+				<h3><i class="fas fa-user-md"></i> Médicos</h3>
+				<p>Registrar nuevos doctores y asignarles su CMP y Especialidad.</p>
+				<a th:href="@{/admin/medicos}" class="btn-action btn-green">Gestionar Staff</a>
+			</div>
+			<div class="action-card orange">
+				<h3><i class="fas fa-calendar-check"></i> Citas Globales</h3>
+				<p>Revisar y auditar el estado de todas las reservas del sistema.</p>
+				<a th:href="@{/admin/citas}" class="btn-action btn-orange">Auditar Citas</a>
+			</div>
+			<div class="action-card red">
+				<h3><i class="fas fa-key"></i> Seguridad</h3>
+				<p>Actualizar la contraseña de tu cuenta administrativa.</p>
+				<button type="button" class="btn-action btn-red"
+					onclick="document.getElementById('passwordPanel').style.display='block'">Cambiar contraseña</button>
+			</div>
+		</div>
+
+		<div class="password-panel" id="passwordPanel">
+			<h3><i class="fas fa-lock"></i> Cambiar contraseña</h3>
+			<p>Ingresa tu nueva contraseña para proteger el acceso al sistema.</p>
+			<form th:action="@{/admin/actualizar-password}" method="post">
+				<div class="password-grid">
+					<div class="form-group"><label>Nueva contraseña</label><input type="password" name="nuevaPassword"
+							required></div>
+					<div class="form-group"><label>Confirmar contraseña</label><input type="password"
+							name="confirmarPassword" required></div>
+				</div>
+				<div class="password-actions">
+					<button type="submit" class="btn-action btn-red"><i class="fas fa-save"></i> Guardar</button>
+					<button type="button" class="btn-action btn-cancel-pass"
+						onclick="document.getElementById('passwordPanel').style.display='none'">Cancelar</button>
+				</div>
+			</form>
+		</div>
+	</main>
+</body>
+
+</html>

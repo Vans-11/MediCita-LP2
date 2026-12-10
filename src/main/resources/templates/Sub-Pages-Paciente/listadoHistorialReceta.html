@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+	<link rel="stylesheet" th:href="@{/css/Sub-Pages-Paciente-Css/listadoHistorialReceta.css}">
+
+	<div class="fade-in">
+		<div class="hs-section-title">
+			<i class="fas fa-notes-medical"></i> Mi Historial Clínico
+		</div>
+
+		<div class="hs-card">
+			<table class="hs-table">
+				<thead>
+					<tr>
+						<th>Fecha de Atención</th>
+						<th>Especialidad</th>
+						<th>Médico Tratante</th>
+						<th>Estado</th>
+						<th class="hs-text-center">Acciones</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="h : ${listaHistoriales}">
+						<td
+							th:text="${h.fechaCita != null ? #temporals.format(h.fechaCita, 'dd/MM/yyyy hh:mm a') : '---'}">
+						</td>
+						<td th:text="${h.especialidad}"></td>
+						<td>
+							<i class="fas fa-user-md hs-icon-md"></i>
+							<span th:text="${h.nombreMedico}"></span>
+						</td>
+						<td>
+							<span class="badge-atendida">ATENDIDA</span>
+						</td>
+						<td class="hs-text-center">
+							<a href="javascript:void(0)" th:attr="data-id=${h.idCita}"
+								onclick="cargarCitasPacientes('/paciente/historial-receta/' + this.getAttribute('data-id'))"
+								class="btn-detalles">
+								<i class="fas fa-eye"></i> Ver Detalles
+							</a>
+						</td>
+					</tr>
+
+					<tr th:if="${#lists.isEmpty(listaHistoriales)}">
+						<td colspan="5" class="hs-empty">
+							<i class="fas fa-folder-open"></i><br>
+							Aún no tienes atenciones médicas registradas.
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+</body>
+
+</html>

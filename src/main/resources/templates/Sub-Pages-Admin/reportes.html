@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<title>MediCita – Reportes y Rankings</title>
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<link rel="stylesheet" th:href="@{/css/Sub-Pages-Admin-Css/reportesAdmin.css}">
+</head>
+
+<body>
+	<div class="vitals-field" aria-hidden="true">
+		<svg viewBox="0 0 1200 140" preserveAspectRatio="none">
+			<path class="ekg-line"
+				d="M0,70 L160,70 L185,70 L200,20 L215,120 L230,70 L260,70 L290,70 L305,55 L320,70 L420,70 L440,70 L455,20 L470,120 L485,70 L515,70 L600,70 L900,70 L920,70 L935,20 L950,120 L965,70 L995,70 L1200,70" />
+			<path class="ekg-line delay"
+				d="M0,70 L160,70 L185,70 L200,20 L215,120 L230,70 L260,70 L290,70 L305,55 L320,70 L420,70 L440,70 L455,20 L470,120 L485,70 L515,70 L600,70 L900,70 L920,70 L935,20 L950,120 L965,70 L995,70 L1200,70" />
+		</svg>
+	</div>
+	<aside class="sidebar">
+		<div class="sb-brand"><i class="fas fa-hospital-alt"></i><span>MediCita</span></div>
+		<div class="sb-user">
+			<div class="sb-user-name"><i class="fas fa-user-shield"></i> <span
+					th:text="${nombre + ' ' + apellido}">Admin</span></div>
+			<div class="sb-user-role">Administrador del sistema</div>
+		</div>
+		<span class="sb-section">Gestión Clínica</span>
+		<a class="sb-item" th:href="@{/admin/dashboard}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+		<a class="sb-item" th:href="@{/admin/pacientes}"><i class="fas fa-users"></i> Pacientes</a>
+		<a class="sb-item" th:href="@{/admin/medicos}"><i class="fas fa-user-md"></i> Médicos</a>
+		<a class="sb-item" th:href="@{/admin/especialidades}"><i class="fas fa-stethoscope"></i> Especialidades</a>
+		<a class="sb-item" th:href="@{/admin/horarios}"><i class="fas fa-clock"></i> Horarios Médicos</a>
+		<a class="sb-item active" th:href="@{/admin/reportes}"><i class="fas fa-chart-pie"></i> Reportes y Farmacia</a>
+
+		<div class="sb-divider"></div>
+		<span class="sb-section">Auditoría Operativa</span>
+		<a class="sb-item" th:href="@{/admin/citas}"><i class="fas fa-calendar-check"></i> Todas las Citas</a>
+		<a class="sb-item" th:href="@{/admin/finanzas}"><i class="fas fa-file-invoice-dollar"></i> Ingresos y Pagos</a>
+		<a class="sb-item" th:href="@{/admin/donaciones}"><i class="fas fa-hand-holding-dollar"></i> Donaciones</a>
+		<div class="sb-logout">
+			<form th:action="@{/logout}" method="post"><button type="submit" class="btn-logout"><i
+						class="fas fa-sign-out-alt"></i> Cerrar Sesión</button></form>
+		</div>
+	</aside>
+
+	<main class="main">
+		<div class="topbar">
+			<div>
+				<h1><i class="fas fa-chart-pie"></i> Reportes y Farmacia</h1>
+				<p>Estadísticas y Rankings de la Clínica</p>
+			</div>
+			<a th:href="@{/admin/dashboard}" class="btn-back"><i class="fas fa-arrow-left"></i> Volver</a>
+		</div>
+
+		<div class="grid-rankings">
+			<div class="rank-card" style="border-top: 4px solid #3b82f6;">
+				<h3><i class="fas fa-stethoscope"></i> Top Especialidades (Demanda)</h3>
+				<div th:each="item, stat : ${topEsp}" class="rank-item">
+					<span class="rank-name">
+						<div class="badge-pos" th:text="${stat.index + 1}"></div> <span th:text="${item.nombre}"></span>
+					</span>
+					<span class="rank-val" th:text="${item.valor}"></span>
+				</div>
+				<div th:if="${#lists.isEmpty(topEsp)}" style="color:#888; text-align:center; padding:10px;">Sin datos
+					suficientes.</div>
+			</div>
+
+			<div class="rank-card" style="border-top: 4px solid #10b981;">
+				<h3><i class="fas fa-user-md"></i> Médicos más solicitados</h3>
+				<div th:each="item, stat : ${topMed}" class="rank-item">
+					<span class="rank-name">
+						<div class="badge-pos" style="background:#10b981;" th:text="${stat.index + 1}"></div> <span
+							th:text="${item.nombre}"></span>
+					</span>
+					<span class="rank-val" th:text="${item.valor}"
+						style="color:#b6d7ff; background:#1e1e2d; border-color:#3b3b54;"></span>
+				</div>
+				<div th:if="${#lists.isEmpty(topMed)}" style="color:#888; text-align:center; padding:10px;">Sin datos
+					suficientes.</div>
+			</div>
+
+			<div class="rank-card" style="border-top: 4px solid #14b8a6;">
+				<h3><i class="fas fa-hand-holding-heart"></i> Médicos mejor valorados (Donaciones)</h3>
+				<div th:each="item, stat : ${topDon}" class="rank-item">
+					<span class="rank-name">
+						<div class="badge-pos" style="background:#14b8a6;" th:text="${stat.index + 1}"></div> <span
+							th:text="${item.nombre}"></span>
+					</span>
+					<span class="rank-val" th:text="${item.valor}"
+						style="color:#eab308; background:#332b14; border-color:#facc15;"></span>
+				</div>
+				<div th:if="${#lists.isEmpty(topDon)}" style="color:#888; text-align:center; padding:10px;">Sin datos
+					suficientes.</div>
+			</div>
+
+			<div class="rank-card farmacia-card">
+				<h3><i class="fas fa-pills"></i> Gestión de Farmacia (Top 10 Medicamentos Recetados)</h3>
+				<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+					<div th:each="item, stat : ${topFarmacia}" class="rank-item"
+						style="background: #151521; padding: 10px 15px; border-radius: 8px; border: 1px solid #2b2b40;">
+						<span class="rank-name"><i class="fas fa-capsules" style="color:#f59e0b;"></i> <span
+								th:text="${item.nombre}"></span></span>
+						<span class="rank-val" th:text="${item.valor}"
+							style="color:#fff; background: #2b2b40; border: none;"></span>
+					</div>
+				</div>
+				<div th:if="${#lists.isEmpty(topFarmacia)}" style="color:#888; text-align:center; padding:20px;">No hay
+					medicamentos recetados aún.</div>
+			</div>
+		</div>
+	</main>
+</body>
+
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+	<link rel="stylesheet" th:href="@{/css/Sub-Pages-Paciente-Css/reservarCita.css}">
+	<div class="fade-in">
+		<div class="rc-section-title" style="color: #3b82f6; margin-bottom: 5px;">
+			<i class="fas fa-sync-alt"></i> Reprogramar Cita Pendiente
+		</div>
+		<p style="color: #888; margin-bottom: 20px;">Selecciona un nuevo horario disponible con tu médico. El motivo de
+			tu consulta original se mantendrá.</p>
+
+		<div class="rc-grid" id="contenedorTarjetas" th:if="${!#lists.isEmpty(horarios)}">
+			<div th:each="h : ${horarios}" class="rc-card" style="border-top: 4px solid #3b82f6;">
+				<div class="rc-card-header">
+					<span class="rc-especialidad" th:text="${h.especialidad}"></span>
+					<span class="rc-fecha"><i class="fas fa-calendar-day"></i> <span
+							th:text="${#temporals.format(h.fecha, 'dd/MM/yyyy')}"></span></span>
+				</div>
+				<div class="rc-card-body">
+					<h4 th:text="${h.nombreMedico}"></h4>
+					<div class="rc-time">
+						<i class="fas fa-clock"></i>
+						<span th:text="${#temporals.format(h.horaInicio, 'HH:mm')}"></span> - <span
+							th:text="${#temporals.format(h.horaFin, 'HH:mm')}"></span>
+					</div>
+					<form th:action="@{/paciente/reprogramar}" method="post" class="rc-form">
+						<input type="hidden" name="idCitaVieja" th:value="${idCitaVieja}">
+						<input type="hidden" name="idHorarioNuevo" th:value="${h.idHorario}">
+						<button type="submit" class="rc-btn" style="background-color:#3b82f6;"><i
+								class="fas fa-check-circle"></i> Elegir este horario</button>
+					</form>
+				</div>
+			</div>
+		</div>
+
+		<div th:if="${#lists.isEmpty(horarios)}"
+			style="background: #1e1e2d; padding: 20px; border-radius: 10px; color: #fca5a5; text-align: center; border: 1px solid #ef4444;">
+			<i class="fas fa-exclamation-triangle" style="font-size: 2rem; margin-bottom: 10px; display: block;"></i>
+			Lo sentimos, este médico no tiene más horarios disponibles a futuro. <br>
+			Por favor, cancela la cita e intenta con otro especialista.
+			<br><br>
+			<button class="btn-action btn-blue" onclick="cargarCitasPacientes('/paciente/mis-citas')"
+				style="padding: 8px 15px;">Volver a Mis Citas</button>
+		</div>
+	</div>
+</body>
+
+</html>

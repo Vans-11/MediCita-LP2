@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>MediCita - Atender Paciente</title>
+
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<link rel="stylesheet" th:href="@{/css/Sub-Pages-Medico-Css/principalMedico.css}">
+	<link rel="stylesheet" th:href="@{/css/Sub-Pages-Medico-Css/atenderPaciente.css}">
+</head>
+
+<body>
+
+	<div class="vitals-field" aria-hidden="true">
+		<svg viewBox="0 0 1200 140" preserveAspectRatio="none">
+			<path class="ekg-line"
+				d="M0,70 L160,70 L185,70 L200,20 L215,120 L230,70 L260,70 L290,70 L305,55 L320,70 L420,70 L440,70 L455,20 L470,120 L485,70 L515,70 L600,70 L900,70 L920,70 L935,20 L950,120 L965,70 L995,70 L1200,70" />
+			<path class="ekg-line delay"
+				d="M0,70 L160,70 L185,70 L200,20 L215,120 L230,70 L260,70 L290,70 L305,55 L320,70 L420,70 L440,70 L455,20 L470,120 L485,70 L515,70 L600,70 L900,70 L920,70 L935,20 L950,120 L965,70 L995,70 L1200,70" />
+		</svg>
+	</div>
+	<aside class="sidebar">
+		<div class="sb-brand">
+			<i class="fas fa-heartbeat"></i>
+			<span>MediCita</span>
+		</div>
+
+		<div class="sb-user">
+			<div class="sb-user-name">
+				<i class="fas fa-user-md"></i> Dr. <span th:text="${apellido}">Médico</span>
+			</div>
+			<div class="sb-user-role">Atención médica</div>
+		</div>
+
+		<span class="sb-section">Mi Consultorio</span>
+
+		<a class="sb-item" th:href="@{/medico/dashboard}">
+			<i class="fas fa-desktop"></i> Mi Escritorio
+		</a>
+
+		<a class="sb-item active" th:href="@{/medico/citas-hoy}">
+			<i class="fas fa-calendar-day"></i> Citas de Hoy
+		</a>
+
+		<a class="sb-item" th:href="@{/medico/agenda}">
+			<i class="fas fa-clock"></i> Mi Agenda (Horarios)
+		</a>
+
+		<a class="sb-item" th:href="@{/medico/turnos-libres}">
+			<i class="fas fa-calendar-plus"></i> Mis Turnos Libres
+		</a>
+
+		<div class="sb-divider"></div>
+
+		<span class="sb-section">Atención al Paciente</span>
+
+		<a class="sb-item" th:href="@{/medico/pacientes}">
+			<i class="fas fa-users"></i> Mis Pacientes
+		</a>
+
+		<a class="sb-item" th:href="@{/medico/historiales}">
+			<i class="fas fa-notes-medical"></i> Historiales Clínicos
+		</a>
+
+		<div class="sb-divider"></div>
+
+		<span class="sb-section">Mi Cuenta</span>
+
+		<a class="sb-item" th:href="@{/medico/reconocimientos}">
+			<i class="fas fa-heart"></i> Mis Reconocimientos
+		</a>
+
+		<a class="sb-item" th:href="@{/medico/ajustes}">
+			<i class="fas fa-cog"></i> Ajustes Médico
+		</a>
+
+		<div class="sb-logout">
+			<form th:action="@{/logout}" method="post">
+				<button type="submit" class="btn-logout">
+					<i class="fas fa-sign-out-alt"></i> Salir del turno
+				</button>
+			</form>
+		</div>
+	</aside>
+
+	<main class="main">
+
+		<div class="topbar">
+			<div>
+				<h1><i class="fas fa-user-md"></i> Atender Paciente</h1>
+				<p>Completa el historial clínico y la receta médica del paciente.</p>
+			</div>
+
+			<button type="button" class="btn-expediente" onclick="abrirExpediente()">
+				<i class="fas fa-folder-open"></i> Ver Historial Completo
+			</button>
+		</div>
+
+		<div class="attention-card">
+
+			<div class="patient-box">
+				<h3>
+					<i class="fas fa-user-injured"></i>
+					<span th:text="${cita.objPaciente.objUsuario.nombre + ' ' + cita.objPaciente.objUsuario.apellido}">
+						Paciente
+					</span>
+				</h3>
+
+				<p>
+					<i class="fas fa-calendar"></i>
+					<b>Fecha:</b>
+					<span th:text="${cita.objHorario.fecha}">2026-06-14</span>
+				</p>
+
+				<p>
+					<i class="fas fa-clock"></i>
+					<b>Horario:</b>
+					<span th:text="${cita.objHorario.hora_inicio}">16:30</span>
+					-
+					<span th:text="${cita.objHorario.hora_fin}">17:00</span>
+				</p>
+
+				<p>
+					<i class="fas fa-comment-medical"></i>
+					<b>Motivo:</b>
+					<span th:text="${cita.motivo}">Motivo de consulta</span>
+				</p>
+			</div>
+
+			<form id="formConfirmarAtencion" th:action="@{/medico/confirmar-atencion}" method="post" th:object="${atencionDTO}">
+
+				<input type="hidden" th:field="*{idCita}">
+
+				<div class="form-section">
+					<h3><i class="fas fa-file-medical"></i> Historial clínico</h3>
+
+					<div class="form-group">
+						<label>Diagnóstico médico</label>
+						<textarea th:field="*{diagnostico}" required
+							placeholder="Ingrese el diagnóstico médico del paciente"></textarea>
+					</div>
+
+					<div class="form-group">
+						<label>Tratamiento indicado</label>
+						<textarea th:field="*{tratamiento}" required
+							placeholder="Ingrese el tratamiento indicado"></textarea>
+					</div>
+
+					<div class="form-group">
+						<label>Observaciones adicionales</label>
+						<textarea th:field="*{observaciones}"
+							placeholder="Ingrese observaciones adicionales"></textarea>
+					</div>
+				</div>
+
+				<div class="form-section" th:if="${recetasFrecuentes != null and !recetasFrecuentes.isEmpty()}">
+					<h3><i class="fas fa-star"></i> Tus recetas más usadas</h3>
+					<p class="frecuentes-hint">Haz clic en una tarjeta para rellenar la primera receta automáticamente.</p>
+
+					<div class="frecuentes-grid">
+						<div class="frecuente-card"
+							th:each="rf : ${recetasFrecuentes}"
+							th:attr="data-medicamento=${rf.medicamento}, data-dosis=${rf.dosis}, data-frecuencia=${rf.frecuencia}, data-duracion=${rf.duracion}"
+							onclick="usarRecetaFrecuente(this)">
+							<div class="frecuente-medicamento"><i class="fas fa-pills"></i> <span th:text="${rf.medicamento}">Medicamento</span></div>
+							<div class="frecuente-detalle">
+								<span th:text="${rf.dosis}">Dosis</span> · <span th:text="${rf.frecuencia}">Frecuencia</span> · <span th:text="${rf.duracion}">Duración</span>
+							</div>
+							<span class="frecuente-veces" th:text="'Usada ' + ${rf.vecesUsada} + ' veces'">Usada 3 veces</span>
+						</div>
+					</div>
+				</div>
+
+				<div class="form-section">
+					<div class="section-header">
+						<h3><i class="fas fa-prescription-bottle-medical"></i> Receta médica</h3>
+
+						<button type="button" class="btn-add-receta" onclick="agregarReceta()">
+							<i class="fas fa-plus"></i> Agregar otra receta
+						</button>
+					</div>
+
+					<div id="recetasContainer">
+						<div class="receta-item">
+							<button type="button" class="btn-remove-receta" onclick="eliminarReceta(this)">
+								<i class="fas fa-times"></i>
+							</button>
+
+							<div class="form-grid">
+								<div class="form-group">
+									<label>Medicamento</label>
+									<input type="text" name="recetas[0].medicamento" required placeholder="Ej. Paracetamol 500mg">
+								</div>
+
+								<div class="form-group">
+									<label>Dosis</label>
+									<input type="text" name="recetas[0].dosis" required placeholder="Ej. 1 tableta">
+								</div>
+
+								<div class="form-group">
+									<label>Frecuencia</label>
+									<input type="text" name="recetas[0].frecuencia" required placeholder="Ej. Cada 8 horas">
+								</div>
+
+								<div class="form-group">
+									<label>Duración</label>
+									<input type="text" name="recetas[0].duracion" required placeholder="Ej. 5 días">
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="form-actions">
+					<button type="button" class="btn-action btn-teal" onclick="abrirModalConfirmar()">
+						<i class="fas fa-check-circle"></i> Confirmar atención
+					</button>
+				</div>
+
+			</form>
+
+			<form id="formCancelarCita" th:action="@{/medico/cancelar-atencion}" method="post" class="cancel-form">
+				<input type="hidden" name="idCita" th:value="${cita.id_cita}">
+				<button type="button" class="btn-action btn-red" onclick="abrirModalCancelar()">
+					<i class="fas fa-times-circle"></i> Cancelar cita
+				</button>
+			</form>
+
+			<form id="formAusenteCita" th:action="@{/medico/marcar-ausente-atencion}" method="post" class="cancel-form">
+				<input type="hidden" name="idCita" th:value="${cita.id_cita}">
+				<button type="button" class="btn-action btn-gray" onclick="abrirModalAusente()">
+					<i class="fas fa-user-clock"></i> Paciente no asistió
+				</button>
+			</form>
+
+		</div>
+
+	</main>
+
+	<div class="modal-overlay" id="modalAtencion">
+		<div class="modal-box">
+			<div class="modal-icon" id="modalIcon">
+				<i class="fas fa-question-circle"></i>
+			</div>
+
+			<h3 id="modalTitulo">Confirmar acción</h3>
+			<p id="modalTexto">¿Estás seguro?</p>
+
+			<div class="modal-actions">
+				<button type="button" class="btn-modal-confirm" onclick="enviarFormularioActivo()">
+					Sí, continuar
+				</button>
+
+				<button type="button" class="btn-modal-cancel" onclick="cerrarModal()">
+					No, volver
+				</button>
+			</div>
+		</div>
+	</div>
+
+	<div class="modal-overlay" id="modalExpediente">
+		<div class="modal-box modal-expediente">
+			<div class="modal-expediente-header">
+				<h3><i class="fas fa-folder-open"></i> Expediente Clínico Global</h3>
+				<button type="button" class="modal-close-x" onclick="cerrarExpediente()">
+					<i class="fas fa-times"></i>
+				</button>
+			</div>
+
+			<p class="modal-expediente-sub">Historial completo del paciente, registrado por cualquier médico de la clínica.</p>
+
+			<div class="expediente-scroll">
+				<div class="expediente-entry" th:each="e : ${expedienteClinico}">
+					<div class="expediente-entry-header">
+						<span class="expediente-fecha"><i class="fas fa-calendar"></i> <span th:text="${e.fecha}">2026-05-10</span></span>
+						<span class="expediente-medico">
+							<i class="fas fa-user-md"></i>
+							Dr(a). <span th:text="${e.nombreMedico}">Médico</span>
+							— <span th:text="${e.especialidad}">Especialidad</span>
+						</span>
+					</div>
+
+					<p class="expediente-motivo"><b>Motivo:</b> <span th:text="${e.motivo}">Motivo</span></p>
+					<p><b>Diagnóstico:</b> <span th:text="${e.diagnostico}">Diagnóstico</span></p>
+					<p><b>Tratamiento:</b> <span th:text="${e.tratamiento}">Tratamiento</span></p>
+					<p th:if="${e.observaciones != null and !e.observaciones.isBlank()}">
+						<b>Observaciones:</b> <span th:text="${e.observaciones}">Observaciones</span>
+					</p>
+
+					<div class="expediente-recetas" th:if="${e.recetas != null and !e.recetas.isEmpty()}">
+						<b><i class="fas fa-prescription-bottle-medical"></i> Recetado:</b>
+						<ul>
+							<li th:each="r : ${e.recetas}">
+								<span th:text="${r.medicamento}">Medicamento</span> —
+								<span th:text="${r.dosis}">Dosis</span>,
+								<span th:text="${r.frecuencia}">Frecuencia</span>,
+								<span th:text="${r.duracion}">Duración</span>
+							</li>
+						</ul>
+					</div>
+				</div>
+
+				<div class="expediente-empty" th:if="${expedienteClinico == null or expedienteClinico.isEmpty()}">
+					<i class="fas fa-info-circle"></i> Este paciente no tiene atenciones previas registradas.
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		
+		let recetaIndex = 1;
+
+			function agregarReceta() {
+				const container = document.getElementById("recetasContainer");
+
+				const div = document.createElement("div");
+				div.className = "receta-item";
+
+				div.innerHTML = `
+					<button type="button" class="btn-remove-receta" onclick="eliminarReceta(this)">
+						<i class="fas fa-times"></i>
+					</button>
+
+					<div class="form-grid">
+						<div class="form-group">
+							<label>Medicamento</label>
+							<input type="text" name="recetas[${recetaIndex}].medicamento" required placeholder="Ej. Paracetamol 500mg">
+						</div>
+
+						<div class="form-group">
+							<label>Dosis</label>
+							<input type="text" name="recetas[${recetaIndex}].dosis" required placeholder="Ej. 1 tableta">
+						</div>
+
+						<div class="form-group">
+							<label>Frecuencia</label>
+							<input type="text" name="recetas[${recetaIndex}].frecuencia" required placeholder="Ej. Cada 8 horas">
+						</div>
+
+						<div class="form-group">
+							<label>Duración</label>
+							<input type="text" name="recetas[${recetaIndex}].duracion" required placeholder="Ej. 5 días">
+						</div>
+					</div>
+				`;
+
+				container.appendChild(div);
+				recetaIndex++;
+			}
+
+			function eliminarReceta(btn) {
+				const recetas = document.querySelectorAll(".receta-item");
+
+				if (recetas.length > 1) {
+					btn.closest(".receta-item").remove();
+				} else {
+					alert("Debe quedar al menos una receta.");
+				}
+			}
+			
+		let formularioActivo = null;
+
+		function abrirModalConfirmar() {
+			formularioActivo = document.querySelector("#formConfirmarAtencion");
+			document.getElementById("modalTitulo").innerText = "Confirmar atención";
+			document.getElementById("modalTexto").innerText = "¿Estás seguro de guardar el historial y receta médica?";
+			document.getElementById("modalIcon").className = "modal-icon success";
+			document.getElementById("modalAtencion").style.display = "flex";
+		}
+
+		function abrirModalCancelar() {
+			formularioActivo = document.querySelector("#formCancelarCita");
+			document.getElementById("modalTitulo").innerText = "Cancelar cita";
+			document.getElementById("modalTexto").innerText = "¿Estás seguro de cancelar esta cita médica?";
+			document.getElementById("modalIcon").className = "modal-icon danger";
+			document.getElementById("modalAtencion").style.display = "flex";
+		}
+
+		function abrirModalAusente() {
+			formularioActivo = document.querySelector("#formAusenteCita");
+			document.getElementById("modalTitulo").innerText = "Marcar como no asistió";
+			document.getElementById("modalTexto").innerText = "¿Confirmas que el paciente no se presentó a esta cita?";
+			document.getElementById("modalIcon").className = "modal-icon warning";
+			document.getElementById("modalAtencion").style.display = "flex";
+		}
+
+		function cerrarModal() {
+			document.getElementById("modalAtencion").style.display = "none";
+		}
+
+		function enviarFormularioActivo() {
+			if (formularioActivo) {
+				formularioActivo.submit();
+			}
+		}
+
+		// Funcionalidad 1: Expediente Clínico Global
+		function abrirExpediente() {
+			document.getElementById("modalExpediente").style.display = "flex";
+		}
+
+		function cerrarExpediente() {
+			document.getElementById("modalExpediente").style.display = "none";
+		}
+
+		// Funcionalidad 2: autocompletar la PRIMERA receta del formulario
+		// con los valores de la tarjeta de receta frecuente en la que se hizo clic.
+		function usarRecetaFrecuente(card) {
+			const medicamento = card.dataset.medicamento;
+			const dosis = card.dataset.dosis;
+			const frecuencia = card.dataset.frecuencia;
+			const duracion = card.dataset.duracion;
+
+			const primerReceta = document.querySelector(".receta-item");
+			if (!primerReceta) return;
+
+			primerReceta.querySelector('input[name$=".medicamento"]').value = medicamento;
+			primerReceta.querySelector('input[name$=".dosis"]').value = dosis;
+			primerReceta.querySelector('input[name$=".frecuencia"]').value = frecuencia;
+			primerReceta.querySelector('input[name$=".duracion"]').value = duracion;
+		}
+	</script>
+
+</body>
+
+</html>

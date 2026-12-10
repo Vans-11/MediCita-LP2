@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+	<link rel="stylesheet" th:href="@{/css/Sub-Pages-Paciente-Css/misCitas.css}">
+	<div class="fade-in">
+		<div class="mc-section-title"><i class="fas fa-list-ul"></i> Mi Registro de Citas</div>
+		<p style="color: #888; margin-bottom: 1.5rem;">Visualiza y gestiona todas tus reservas médicas.</p>
+
+		<div class="search-container">
+			<i class="fas fa-search"></i>
+			<input type="text" id="buscadorMisCitas" class="search-input"
+				placeholder="Buscar por estado (Atendida, Pendiente...), doctor o fecha..." oninput="filtrarMisCitas()">
+		</div>
+
+		<div class="mc-grid">
+			<div th:each="c : ${listaCitas}" class="mc-card">
+				<div class="mc-card-header">
+					<span class="mc-especialidad" th:text="${c.especialidad}"></span>
+					<span th:switch="${c.estado}">
+						<span th:case="'PENDIENTE'" class="mc-badge mc-badge-pend">Por Pagar</span>
+						<span th:case="'RESERVA'" class="mc-badge mc-badge-res">Confirmada</span>
+						<span th:case="'ATENDIDA'" class="mc-badge mc-badge-aten">Atendida</span>
+						<span th:case="'CANCELADA'" class="mc-badge mc-badge-canc">Cancelada</span>
+					</span>
+				</div>
+				<div class="mc-card-body">
+					<h4 th:text="${c.nombreMedico}"></h4>
+					<div class="mc-info"><i class="fas fa-calendar-alt"></i> <span
+							th:text="${#temporals.format(c.fechaCita, 'dd/MM/yyyy')}"></span></div>
+					<div class="mc-info"><i class="fas fa-clock"></i> <span
+							th:text="${#temporals.format(c.fechaCita, 'HH:mm')}"></span></div>
+
+					<div class="mc-actions">
+						<th:block th:if="${c.estado == 'PENDIENTE'}">
+							<a href="javascript:void(0)"
+								th:onclick="|cargarCitasPacientes('/paciente/pagar/' + ${c.idCita})|"
+								class="mc-btn mc-btn-pay">
+								<i class="fas fa-credit-card"></i> Pagar Cita
+							</a>
+
+							<a href="javascript:void(0)"
+								th:onclick="|cargarCitasPacientes('/paciente/reprogramar/' + ${c.idCita})|"
+								class="mc-btn" style="background-color: #3b82f6; color: white;"
+								title="Cambiar fecha u hora">
+								<i class="fas fa-sync-alt"></i> Reprogramar
+							</a>
+
+							<form th:action="@{/paciente/cancelar}" method="post" style="display:inline;"
+								onsubmit="return confirm('¿Seguro que deseas cancelar esta cita pendiente?')">
+								<input type="hidden" name="idCita" th:value="${c.idCita}">
+								<button type="submit" class="mc-btn mc-btn-cancel" title="Cancelar Cita"><i
+										class="fas fa-times"></i></button>
+							</form>
+						</th:block>
+
+						<th:block th:if="${c.estado == 'RESERVA'}">
+							<div
+								style="font-size: 0.85rem; color: #10b981; font-weight: bold; width: 100%; text-align: center; border: 1px solid #166534; background: #1a3a2a; padding: 8px; border-radius: 8px;">
+								<i class="fas fa-check-circle"></i> Cita Pagada. Te esperamos.
+							</div>
+						</th:block>
+					</div>
+				</div>
+			</div>
+			<div th:if="${#lists.isEmpty(listaCitas)}"
+				style="grid-column: 1/-1; background: #1e1e2d; padding: 2rem; border-radius: 10px; color: #888; text-align: center; border: 1px dashed #2b2b40;">
+				Aún no tienes citas registradas. ¡Anímate a reservar tu primera consulta!
+			</div>
+		</div>
+	</div>
+
+	<script>
+		function filtrarMisCitas() {
+			const input = document.getElementById('buscadorMisCitas').value.toLowerCase();
+			const tarjetas = document.querySelectorAll('.mc-card');
+
+			tarjetas.forEach(tarjeta => {
+				const textoTarjeta = tarjeta.innerText.toLowerCase();
+				if (textoTarjeta.includes(input)) {
+					tarjeta.style.display = '';
+				} else {
+					tarjeta.style.display = 'none';
+				}
+			});
+		}
+	</script>
+</body>
+
+</html>

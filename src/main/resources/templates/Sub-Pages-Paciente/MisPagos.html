@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+	<link rel="stylesheet" th:href="@{/css/Sub-Pages-Paciente-Css/listadoHistorialReceta.css}">
+
+	<div class="fade-in">
+		<div class="hs-section-title">
+			<i class="fas fa-credit-card"></i> Mis Pagos Pendientes
+		</div>
+
+		<div class="hs-card">
+			<table class="hs-table">
+				<thead>
+					<tr>
+						<th>Fecha de Cita</th>
+						<th>Especialidad</th>
+						<th>Médico</th>
+						<th>Monto</th>
+						<th class="hs-text-center">Acción</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="p : ${listaPagos}">
+						<td
+							th:text="${p.fechaCita != null ? #temporals.format(p.fechaCita, 'dd/MM/yyyy hh:mm a') : '---'}">
+						</td>
+						<td th:text="${p.especialidad}"></td>
+						<td>
+							<i class="fas fa-user-md hs-icon-md"></i>
+							<span th:text="${p.nombreMedico}"></span>
+						</td>
+						<td>
+							<strong style="color:#10b981;">S/ <span th:text="${p.monto}">50.00</span></strong>
+						</td>
+						<td class="hs-text-center">
+							<a href="javascript:void(0)" th:attr="data-id=${p.idCita}"
+								onclick="cargarCitasPacientes('/paciente/pagar/' + this.getAttribute('data-id'))"
+								class="btn-detalles">
+								<i class="fas fa-money-bill-wave"></i> Pagar
+							</a>
+						</td>
+					</tr>
+
+					<tr th:if="${#lists.isEmpty(listaPagos)}">
+						<td colspan="5" class="hs-empty">
+							<i class="fas fa-check-circle" style="color:#10b981;"></i><br>
+							No tienes pagos pendientes. ¡Estás al día!
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+</body>
+
+</html>

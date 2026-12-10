@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<title>MediCita – Médicos</title>
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<link rel="stylesheet" th:href="@{/css/Sub-Pages-Admin-Css/medicosAdmin.css}">
+</head>
+
+<body>
+	<div class="vitals-field" aria-hidden="true">
+		<svg viewBox="0 0 1200 140" preserveAspectRatio="none">
+			<path class="ekg-line"
+				d="M0,70 L160,70 L185,70 L200,20 L215,120 L230,70 L260,70 L290,70 L305,55 L320,70 L420,70 L440,70 L455,20 L470,120 L485,70 L515,70 L600,70 L900,70 L920,70 L935,20 L950,120 L965,70 L995,70 L1200,70" />
+			<path class="ekg-line delay"
+				d="M0,70 L160,70 L185,70 L200,20 L215,120 L230,70 L260,70 L290,70 L305,55 L320,70 L420,70 L440,70 L455,20 L470,120 L485,70 L515,70 L600,70 L900,70 L920,70 L935,20 L950,120 L965,70 L995,70 L1200,70" />
+		</svg>
+	</div>
+	<aside class="sidebar">
+		<div class="sb-brand"><i class="fas fa-hospital-alt"></i><span>MediCita</span></div>
+		<div class="sb-user">
+			<div class="sb-user-name"><i class="fas fa-user-shield"></i> <span
+					th:text="${nombre + ' ' + apellido}">Admin</span></div>
+			<div class="sb-user-role">Administrador del sistema</div>
+		</div>
+		<span class="sb-section">Gestión Clínica</span>
+		<a class="sb-item" th:href="@{/admin/dashboard}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+		<a class="sb-item" th:href="@{/admin/pacientes}"><i class="fas fa-users"></i> Pacientes</a>
+		<a class="sb-item active" th:href="@{/admin/medicos}"><i class="fas fa-user-md"></i> Médicos</a>
+		<a class="sb-item" th:href="@{/admin/especialidades}"><i class="fas fa-stethoscope"></i> Especialidades</a>
+		<a class="sb-item" th:href="@{/admin/horarios}"><i class="fas fa-clock"></i> Horarios Médicos</a>
+		<a class="sb-item" th:href="@{/admin/reportes}"><i class="fas fa-chart-pie"></i> Reportes y Farmacia</a>
+		<div class="sb-divider"></div>
+		<span class="sb-section">Auditoría Operativa</span>
+		<a class="sb-item" th:href="@{/admin/citas}"><i class="fas fa-calendar-check"></i> Todas las Citas</a>
+		<a class="sb-item" th:href="@{/admin/finanzas}"><i class="fas fa-file-invoice-dollar"></i> Ingresos y Pagos</a>
+		<a class="sb-item" th:href="@{/admin/donaciones}"><i class="fas fa-hand-holding-dollar"></i> Donaciones</a>
+		<div class="sb-logout">
+			<form th:action="@{/logout}" method="post"><button type="submit" class="btn-logout"><i
+						class="fas fa-sign-out-alt"></i> Cerrar Sesión</button></form>
+		</div>
+	</aside>
+
+	<main class="main">
+		<div class="topbar">
+			<div>
+				<h1><i class="fas fa-user-md"></i> Gestión de Médicos</h1>
+				<p>Registra y administra el staff clínico</p>
+			</div>
+			<button class="btn-primary" onclick="document.getElementById('modalMedico').style.display='flex'">
+				<i class="fas fa-plus"></i> Nuevo Médico
+			</button>
+		</div>
+		<div th:if="${msg}" class="alert alert-success"><i class="fas fa-check-circle"></i> <span
+				th:text="${msg}"></span></div>
+
+		<div class="card-table">
+			<div class="table-header">
+				<span><i class="fas fa-list"></i> Lista de Médicos</span>
+				<input type="text" id="buscador" placeholder="Buscar médico..." oninput="filtrar()">
+			</div>
+			<div class="table-wrap">
+				<table id="tablaMedicos">
+					<thead>
+						<tr>
+							<th>#</th>
+							<th>Nombre</th>
+							<th>DNI</th>
+							<th>CMP</th>
+							<th>Especialidad</th>
+							<th>Estado</th>
+							<th>Acciones</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="m, s : ${medicos}">
+							<td th:text="${s.index + 1}"></td>
+							<td th:text="${m.nombreCompleto}"></td>
+							<td th:text="${m.dni}"></td>
+							<td th:text="${m.cmp}"></td>
+							<td th:text="${m.especialidad}"></td>
+							<td>
+								<span th:if="${m.estado == 'A'}" class="badge badge-active">Activo</span>
+								<span th:if="${m.estado != 'A'}" class="badge badge-inactive">Inactivo</span>
+							</td>
+							<td>
+								<form th:action="@{/admin/medicos/toggle/{id}(id=${m.idMedico})}" method="post"
+									style="display:inline-block;">
+									<button type="submit"
+										th:class="${m.estado == 'A'} ? 'btn-sm btn-danger' : 'btn-sm btn-success'"
+										th:text="${m.estado == 'A'} ? 'Desactivar' : 'Activar'"></button>
+								</form>
+								<form th:action="@{/admin/medicos/cancelar-masivo/{id}(id=${m.idMedico})}" method="post"
+									style="display:inline-block; margin-left: 5px;"
+									onsubmit="return confirm('¡Peligro! Esto anulará masivamente todas las reservas pendientes de este médico. ¿Deseas continuar?')">
+									<button type="submit" class="btn-sm"
+										style="background:#451a1a; color:#fca5a5; border:1px solid #ef4444;"
+										title="Anular todas sus citas pendientes"><i class="fas fa-ban"></i></button>
+								</form>
+							</td>
+						</tr>
+						<tr th:if="${#lists.isEmpty(medicos)}">
+							<td colspan="7" class="empty">No hay médicos registrados.</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</main>
+
+	<div class="modal-overlay" id="modalMedico" onclick="if(event.target===this)this.style.display='none'">
+		<div class="modal">
+			<div class="modal-header">
+				<h3><i class="fas fa-user-md"></i> Registrar Médico</h3><button
+					onclick="document.getElementById('modalMedico').style.display='none'"
+					class="modal-close">&times;</button>
+			</div>
+			<form th:action="@{/admin/medicos/registrar}" method="post">
+				<div class="form-grid">
+					<div class="form-group"><label>Nombre</label><input type="text" name="nombre" required></div>
+					<div class="form-group"><label>Apellido</label><input type="text" name="apellido" required></div>
+					<div class="form-group"><label>DNI</label><input type="text" name="dni" maxlength="8" required>
+					</div>
+					<div class="form-group"><label>Email</label><input type="email" name="email" required></div>
+					<div class="form-group"><label>Teléfono</label><input type="text" name="telefono" maxlength="9"
+							required></div>
+					<div class="form-group"><label>CMP</label><input type="text" name="cmp" required></div>
+					<div class="form-group"><label>Usuario</label><input type="text" name="username" required></div>
+					<div class="form-group"><label>Contraseña</label><input type="password" name="password" required>
+					</div>
+					<div class="form-group full"><label>Especialidad</label>
+						<select name="idEspecialidad" required>
+							<option value="">-- Seleccionar --</option>
+							<option th:each="e : ${especialidades}" th:value="${e.id_especialidad}"
+								th:text="${e.nombre}"></option>
+						</select>
+					</div>
+				</div>
+				<div class="modal-actions">
+					<button type="submit" class="btn-primary"><i class="fas fa-save"></i> Registrar</button>
+					<button type="button" class="btn-cancel"
+						onclick="document.getElementById('modalMedico').style.display='none'">Cancelar</button>
+				</div>
+			</form>
+		</div>
+	</div>
+	<script>
+		function filtrar() {
+			const val = document.getElementById('buscador').value.toLowerCase();
+			document.querySelectorAll('#tablaMedicos tbody tr').forEach(tr => {
+				tr.style.display = tr.textContent.toLowerCase().includes(val) ? '' : 'none';
+			});
+		}
+	</script>
+</body>
+
+</html>

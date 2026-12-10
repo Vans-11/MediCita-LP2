@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>MediCita - Panel Médico</title>
+
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<link rel="stylesheet" th:href="@{/css/Sub-Pages-Medico-Css/principalMedico.css}">
+</head>
+
+<body>
+
+	<div class="vitals-field" aria-hidden="true">
+		<svg viewBox="0 0 1200 140" preserveAspectRatio="none">
+			<path class="ekg-line"
+				d="M0,70 L160,70 L185,70 L200,20 L215,120 L230,70 L260,70 L290,70 L305,55 L320,70 L420,70 L440,70 L455,20 L470,120 L485,70 L515,70 L600,70 L900,70 L920,70 L935,20 L950,120 L965,70 L995,70 L1200,70" />
+			<path class="ekg-line delay"
+				d="M0,70 L160,70 L185,70 L200,20 L215,120 L230,70 L260,70 L290,70 L305,55 L320,70 L420,70 L440,70 L455,20 L470,120 L485,70 L515,70 L600,70 L900,70 L920,70 L935,20 L950,120 L965,70 L995,70 L1200,70" />
+		</svg>
+	</div>
+	<aside class="sidebar">
+		<div class="sb-brand">
+			<i class="fas fa-heartbeat"></i>
+			<span>MediCita</span>
+		</div>
+
+		<div class="sb-user">
+			<div class="sb-user-name">
+				<i class="fas fa-user-md"></i> Dr. <span th:text="${apellido}">Médico</span>
+			</div>
+			<div class="sb-user-role" th:text="${especialidad != null ? especialidad : 'Especialidad médica'}">
+				Especialidad</div>
+		</div>
+
+		<span class="sb-section">Mi Consultorio</span>
+		<a class="sb-item active" th:href="@{/medico/dashboard}">
+			<i class="fas fa-desktop"></i> Mi Escritorio
+		</a>
+		<a class="sb-item" th:href="@{/medico/citas-hoy}">
+			<i class="fas fa-calendar-day"></i> Citas de Hoy
+		</a>
+		<a class="sb-item" th:href="@{/medico/agenda}">
+			<i class="fas fa-clock"></i> Mi Agenda (Horarios)
+		</a>
+		<a class="sb-item" th:href="@{/medico/turnos-libres}">
+			<i class="fas fa-calendar-plus"></i> Mis Turnos Libres
+		</a>
+
+		<div class="sb-divider"></div>
+
+		<span class="sb-section">Atención al Paciente</span>
+		<a class="sb-item" th:href="@{/medico/pacientes}">
+			<i class="fas fa-users"></i> Mis Pacientes
+		</a>
+		<a class="sb-item" th:href="@{/medico/historiales}">
+			<i class="fas fa-notes-medical"></i> Historiales Clínicos
+		</a>
+
+		<div class="sb-divider"></div>
+
+		<span class="sb-section">Mi Cuenta</span>
+		<a class="sb-item" th:href="@{/medico/reconocimientos}">
+			<i class="fas fa-heart"></i> Mis Reconocimientos
+		</a>
+		<a class="sb-item" th:href="@{/medico/ajustes}">
+			<i class="fas fa-cog"></i> Ajustes Médico
+		</a>
+
+		<div class="sb-logout">
+			<form th:action="@{/logout}" method="post">
+				<button type="submit" class="btn-logout">
+					<i class="fas fa-sign-out-alt"></i> Salir del turno
+				</button>
+			</form>
+		</div>
+	</aside>
+
+	<main class="main">
+		<div class="topbar">
+			<div>
+				<h1><i class="fas fa-stethoscope"></i> Panel Médico</h1>
+				<p>Bienvenido, Dr(a). <span th:text="${nombre + ' ' + apellido}">Demo</span> — Revisa tu agenda y
+					pacientes de hoy</p>
+			</div>
+		</div>
+
+		<div class="stats-grid">
+			<div class="stat-card">
+				<div class="stat-icon orange"><i class="fas fa-calendar-day"></i></div>
+				<div>
+					<div class="stat-value" th:text="${citasPendientesHoy != null ? citasPendientesHoy : '0'}">0</div>
+					<div class="stat-label">Citas para hoy</div>
+				</div>
+			</div>
+
+			<div class="stat-card">
+				<div class="stat-icon teal"><i class="fas fa-check-circle"></i></div>
+				<div>
+					<div class="stat-value" th:text="${pacientesAtendidosMes != null ? pacientesAtendidosMes : '0'}">0
+					</div>
+					<div class="stat-label">Atendidos este mes</div>
+				</div>
+			</div>
+
+			<div class="stat-card">
+				<div class="stat-icon blue"><i class="fas fa-door-open"></i></div>
+				<div>
+					<div class="stat-value" th:text="${horariosDisponibles != null ? horariosDisponibles : '0'}">0</div>
+					<div class="stat-label">Turnos libres publicados</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="section-title">
+			<i class="fas fa-briefcase-medical"></i> Accesos Rápidos
+		</div>
+
+		<div class="actions-grid">
+			<div class="action-card orange">
+				<h3><i class="fas fa-list-ul"></i> Citas de Hoy</h3>
+				<p>Visualiza los pacientes agendados para hoy, verifica sus pagos y cambia el estado a "Atendida".</p>
+				<a th:href="@{/medico/citas-hoy}" class="btn-action btn-orange">
+					Iniciar Consultas
+				</a>
+			</div>
+
+			<div class="action-card blue">
+				<h3><i class="fas fa-clock"></i> Abrir Agenda</h3>
+				<p>Crea nuevos bloques de horarios para la próxima semana para que los pacientes puedan reservar.</p>
+				<a th:href="@{/medico/agenda}" class="btn-action btn-blue">
+					Gestionar Horarios
+				</a>
+			</div>
+
+			<div class="action-card teal">
+				<h3><i class="fas fa-notes-medical"></i> Registrar Atención</h3>
+				<p>Escribe diagnósticos en el historial clínico y emite recetas médicas a tus pacientes.</p>
+				<a th:href="@{/medico/historiales}" class="btn-action btn-teal">
+					Redactar Historial
+				</a>
+			</div>
+
+			<div class="action-card red">
+				<h3><i class="fas fa-user-edit"></i> Mi Perfil</h3>
+				<p>Actualiza tu número de contacto, correo electrónico o cambia tu contraseña de acceso.</p>
+				<button type="button" class="btn-action btn-red"
+					onclick="document.getElementById('profilePanel').style.display='block'">
+					Actualizar Datos
+				</button>
+			</div>
+		</div>
+
+		<div class="profile-panel" id="profilePanel">
+			<h3><i class="fas fa-id-card"></i> Actualizar mis datos</h3>
+			<p>Mantén tu información de contacto al día para la administración.</p>
+
+			<form th:action="@{/medico/actualizar-perfil}" method="post">
+				<div class="profile-grid">
+					<div class="form-group">
+						<label>Teléfono Celular</label>
+						<input type="text" name="telefono" maxlength="9" th:value="${telefono}" required
+							placeholder="Ej: 999888777">
+					</div>
+					<div class="form-group">
+						<label>Correo Electrónico</label>
+						<input type="email" name="email" th:value="${email}" required placeholder="correo@ejemplo.com">
+					</div>
+				</div>
+
+				<div class="profile-actions">
+					<button type="submit" class="btn-action btn-teal">
+						<i class="fas fa-save"></i> Guardar Cambios
+					</button>
+					<button type="button" class="btn-action btn-cancel"
+						onclick="document.getElementById('profilePanel').style.display='none'">
+						Cancelar
+					</button>
+				</div>
+			</form>
+		</div>
+	</main>
+
+</body>
+
+</html>

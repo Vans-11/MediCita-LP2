@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<title>MediCita - Detalle de Atención</title>
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<link rel="stylesheet" th:href="@{/css/Sub-Pages-Medico-Css/principalMedico.css}">
+	<link rel="stylesheet" th:href="@{/css/Sub-Pages-Medico-Css/historialMedico.css}">
+</head>
+
+<body>
+	<div class="vitals-field" aria-hidden="true">
+		<svg viewBox="0 0 1200 140" preserveAspectRatio="none">
+			<path class="ekg-line"
+				d="M0,70 L160,70 L185,70 L200,20 L215,120 L230,70 L260,70 L290,70 L305,55 L320,70 L420,70 L440,70 L455,20 L470,120 L485,70 L515,70 L600,70 L900,70 L920,70 L935,20 L950,120 L965,70 L995,70 L1200,70" />
+			<path class="ekg-line delay"
+				d="M0,70 L160,70 L185,70 L200,20 L215,120 L230,70 L260,70 L290,70 L305,55 L320,70 L420,70 L440,70 L455,20 L470,120 L485,70 L515,70 L600,70 L900,70 L920,70 L935,20 L950,120 L965,70 L995,70 L1200,70" />
+		</svg>
+	</div>
+
+	<aside class="sidebar">
+		<div class="sb-brand"><i class="fas fa-heartbeat"></i><span>MediCita</span></div>
+
+		<div class="sb-user">
+			<div class="sb-user-name"><i class="fas fa-user-md"></i> Dr. <span th:text="${apellido}">Médico</span></div>
+			<div class="sb-user-role" th:text="${especialidad}">Especialidad</div>
+		</div>
+
+		<span class="sb-section">Mi Consultorio</span>
+		<a class="sb-item" th:href="@{/medico/dashboard}"><i class="fas fa-desktop"></i> Mi Escritorio</a>
+		<a class="sb-item" th:href="@{/medico/citas-hoy}"><i class="fas fa-calendar-day"></i> Citas de Hoy</a>
+		<a class="sb-item" th:href="@{/medico/agenda}"><i class="fas fa-clock"></i> Mi Agenda (Horarios)</a>
+		<a class="sb-item" th:href="@{/medico/turnos-libres}"><i class="fas fa-calendar-plus"></i> Mis Turnos Libres</a>
+
+		<div class="sb-divider"></div>
+
+		<span class="sb-section">Atención al Paciente</span>
+		<a class="sb-item" th:href="@{/medico/pacientes}"><i class="fas fa-users"></i> Mis Pacientes</a>
+		<a class="sb-item active" th:href="@{/medico/historiales}"><i class="fas fa-notes-medical"></i> Historiales Clínicos</a>
+
+		<div class="sb-divider"></div>
+
+		<span class="sb-section">Mi Cuenta</span>
+		<a class="sb-item" th:href="@{/medico/reconocimientos}"><i class="fas fa-heart"></i> Mis Reconocimientos</a>
+		<a class="sb-item" th:href="@{/medico/ajustes}"><i class="fas fa-cog"></i> Ajustes Médico</a>
+
+		<div class="sb-logout">
+			<form th:action="@{/logout}" method="post">
+				<button type="submit" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Salir del turno</button>
+			</form>
+		</div>
+	</aside>
+
+	<main class="main">
+		<div class="topbar">
+			<div>
+				<h1><i class="fas fa-file-medical"></i> Detalle de Atención</h1>
+				<p>Puede corregir diagnóstico, tratamiento, observaciones y receta.</p>
+			</div>
+		</div>
+
+		<div class="detail-card">
+			<div class="patient-box">
+				<h3>
+					<i class="fas fa-user-injured"></i>
+					<span th:text="${historial.objCita.objPaciente.objUsuario.nombre + ' ' + historial.objCita.objPaciente.objUsuario.apellido}">
+						Paciente
+					</span>
+				</h3>
+				<p><b>Fecha:</b> <span th:text="${historial.objCita.objHorario.fecha}">Fecha</span></p>
+				<p><b>Motivo:</b> <span th:text="${historial.objCita.motivo}">Motivo</span></p>
+			</div>
+
+			<form id="formDetalleHistorial" th:action="@{/medico/historiales/actualizar}" method="post" th:object="${detalleDTO}">
+				<input type="hidden" th:field="*{idHistorial}">
+
+				<div class="form-section">
+					<h3><i class="fas fa-file-medical-alt"></i> Historial clínico</h3>
+
+					<div class="form-group">
+						<label>Diagnóstico</label>
+						<textarea th:field="*{diagnostico}" required></textarea>
+					</div>
+
+					<div class="form-group">
+						<label>Tratamiento</label>
+						<textarea th:field="*{tratamiento}" required></textarea>
+					</div>
+
+					<div class="form-group">
+						<label>Observaciones</label>
+						<textarea th:field="*{observaciones}"></textarea>
+					</div>
+				</div>
+
+				<div class="form-section">
+					<h3><i class="fas fa-prescription-bottle-medical"></i> Recetas médicas</h3>
+
+					<div class="receta-edit" th:each="receta, iter : *{recetas}">
+						<input type="hidden" th:field="*{recetas[__${iter.index}__].idReceta}">
+
+						<div class="form-grid">
+							<div class="form-group">
+								<label>Medicamento</label>
+								<input type="text" th:field="*{recetas[__${iter.index}__].medicamento}" required>
+							</div>
+
+							<div class="form-group">
+								<label>Dosis</label>
+								<input type="text" th:field="*{recetas[__${iter.index}__].dosis}" required>
+							</div>
+
+							<div class="form-group">
+								<label>Frecuencia</label>
+								<input type="text" th:field="*{recetas[__${iter.index}__].frecuencia}" required>
+							</div>
+
+							<div class="form-group">
+								<label>Duración</label>
+								<input type="text" th:field="*{recetas[__${iter.index}__].duracion}" required>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="actions">
+					<button type="button" class="btn-save" onclick="abrirModalActualizar()">
+						<i class="fas fa-save"></i> Guardar correcciones
+					</button>
+
+					<a class="btn-back" th:href="@{/medico/historiales}">
+						<i class="fas fa-arrow-left"></i> Volver a Historial Clínico
+					</a>
+				</div>
+			</form>
+		</div>
+	</main>
+
+	<div class="modal-overlay" id="modalActualizar">
+		<div class="modal-box">
+			<div class="modal-icon"><i class="fas fa-question-circle"></i></div>
+			<h3>Confirmar cambios</h3>
+			<p>¿Estás seguro de guardar las correcciones de esta atención?</p>
+
+			<div class="modal-actions">
+				<button class="btn-modal-confirm" onclick="document.getElementById('formDetalleHistorial').submit()">Sí, guardar</button>
+				<button class="btn-modal-cancel" onclick="cerrarModalActualizar()">No, volver</button>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		function abrirModalActualizar() {
+			document.getElementById("modalActualizar").style.display = "flex";
+		}
+
+		function cerrarModalActualizar() {
+			document.getElementById("modalActualizar").style.display = "none";
+		}
+	</script>
+</body>
+</html>

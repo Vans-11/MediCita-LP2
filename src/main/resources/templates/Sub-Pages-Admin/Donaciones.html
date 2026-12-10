@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<title>MediCita – Donaciones</title>
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<link rel="stylesheet" th:href="@{/css/Sub-Pages-Admin-Css/donacionesAdmin.css}">
+</head>
+
+<body>
+	<div class="vitals-field" aria-hidden="true">
+		<svg viewBox="0 0 1200 140" preserveAspectRatio="none">
+			<path class="ekg-line"
+				d="M0,70 L160,70 L185,70 L200,20 L215,120 L230,70 L260,70 L290,70 L305,55 L320,70 L420,70 L440,70 L455,20 L470,120 L485,70 L515,70 L600,70 L900,70 L920,70 L935,20 L950,120 L965,70 L995,70 L1200,70" />
+			<path class="ekg-line delay"
+				d="M0,70 L160,70 L185,70 L200,20 L215,120 L230,70 L260,70 L290,70 L305,55 L320,70 L420,70 L440,70 L455,20 L470,120 L485,70 L515,70 L600,70 L900,70 L920,70 L935,20 L950,120 L965,70 L995,70 L1200,70" />
+		</svg>
+	</div>
+	<aside class="sidebar">
+		<div class="sb-brand"><i class="fas fa-hospital-alt"></i><span>MediCita</span></div>
+		<div class="sb-user">
+			<div class="sb-user-name"><i class="fas fa-user-shield"></i> <span
+					th:text="${nombre + ' ' + apellido}">Admin</span></div>
+			<div class="sb-user-role">Administrador del sistema</div>
+		</div>
+		<span class="sb-section">Gestión Clínica</span>
+		<a class="sb-item" th:href="@{/admin/dashboard}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+		<a class="sb-item" th:href="@{/admin/pacientes}"><i class="fas fa-users"></i> Pacientes</a>
+		<a class="sb-item" th:href="@{/admin/medicos}"><i class="fas fa-user-md"></i> Médicos</a>
+		<a class="sb-item" th:href="@{/admin/especialidades}"><i class="fas fa-stethoscope"></i> Especialidades</a>
+		<a class="sb-item" th:href="@{/admin/horarios}"><i class="fas fa-clock"></i> Horarios Médicos</a>
+		<a class="sb-item" th:href="@{/admin/reportes}"><i class="fas fa-chart-pie"></i> Reportes y Farmacia</a>
+		<div class="sb-divider"></div>
+		<span class="sb-section">Auditoría Operativa</span>
+		<a class="sb-item" th:href="@{/admin/citas}"><i class="fas fa-calendar-check"></i> Todas las Citas</a>
+		<a class="sb-item" th:href="@{/admin/finanzas}"><i class="fas fa-file-invoice-dollar"></i> Ingresos y Pagos</a>
+		<a class="sb-item active" th:href="@{/admin/donaciones}"><i class="fas fa-hand-holding-dollar"></i>
+			Donaciones</a>
+		<div class="sb-logout">
+			<form th:action="@{/logout}" method="post"><button type="submit" class="btn-logout"><i
+						class="fas fa-sign-out-alt"></i> Cerrar Sesión</button></form>
+		</div>
+	</aside>
+
+	<main class="main">
+		<div class="topbar">
+			<div>
+				<h1><i class="fas fa-hand-holding-dollar"></i> Registro de Donaciones</h1>
+				<p>Aportes voluntarios recibidos por la clínica</p>
+			</div>
+			<a th:href="@{/admin/dashboard}" class="btn-back"><i class="fas fa-arrow-left"></i> Volver</a>
+		</div>
+
+		<div class="stats-mini">
+			<div class="mini-card teal">
+				<i class="fas fa-donate"></i>
+				<div>
+					<div class="mini-val">S/ <span th:text="${totalDonado}">0.00</span></div>
+					<div class="mini-label">Total donado</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="card-table">
+			<div class="table-header">
+				<span><i class="fas fa-list"></i> Donaciones</span>
+				<input type="text" id="buscador" placeholder="Buscar..." oninput="filtrar()">
+			</div>
+			<div class="table-wrap">
+				<table id="tablaDon">
+					<thead>
+						<tr>
+							<th>#</th>
+							<th>Donante</th>
+							<th>Monto (S/)</th>
+							<th>Método</th>
+							<th>Fecha</th>
+							<th>Mensaje</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="d, s : ${donaciones}">
+							<td th:text="${s.index + 1}"></td>
+							<td th:text="${d.donante}"></td>
+							<td th:text="${#numbers.formatDecimal(d.monto, 1, 2)}"></td>
+							<td th:text="${d.metodoPago}"></td>
+							<td th:text="${d.fecha}"></td>
+							<td th:text="${d.mensaje}"></td>
+						</tr>
+						<tr th:if="${#lists.isEmpty(donaciones)}">
+							<td colspan="6" class="empty">No hay donaciones registradas.</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</main>
+	<script>
+		function filtrar() {
+			const val = document.getElementById('buscador').value.toLowerCase();
+			document.querySelectorAll('#tablaDon tbody tr').forEach(tr => {
+				tr.style.display = tr.textContent.toLowerCase().includes(val) ? '' : 'none';
+			});
+		}
+	</script>
+</body>
+
+</html>

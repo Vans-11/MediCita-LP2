@@ -1,0 +1,124 @@
+.turnos-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 1.1rem;
+}
+
+.turno-card {
+	background: var(--bg-panel);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-lg);
+	padding: 1.3rem;
+	box-shadow: var(--shadow-card);
+	border-top: 3px solid var(--clinical);
+	text-align: center;
+	transition: transform .2s ease, border-color .2s ease;
+}
+
+.turno-card:hover {
+	transform: translateY(-3px);
+	border-color: var(--clinical);
+}
+
+.turno-fecha {
+	font-family: var(--font-display);
+	color: var(--text-primary);
+	font-weight: 600;
+	font-size: .98rem;
+	margin-bottom: .5rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: .45rem;
+}
+
+.turno-fecha i {
+	color: var(--accent);
+}
+
+.turno-hora {
+	color: var(--text-muted);
+	font-size: .92rem;
+	margin-bottom: .9rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: .4rem;
+}
+
+.turno-hora i {
+	color: var(--clinical);
+}
+
+.turno-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: .35rem;
+	background: var(--success-soft);
+	color: #6ee7b7;
+	padding: .35rem .8rem;
+	border-radius: 20px;
+	font-size: .76rem;
+	font-weight: 700;
+	border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.empty-card {
+	background: var(--bg-panel);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-lg);
+	padding: 2.4rem;
+	text-align: center;
+	box-shadow: var(--shadow-card);
+	border-top: 3px solid var(--accent);
+}
+
+.empty-card h3 {
+	font-family: var(--font-display);
+	color: var(--text-primary);
+	margin-bottom: .6rem;
+}
+
+.empty-card p {
+	color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.turno-card {
+		opacity: 0;
+		animation: rise-in .45s ease both;
+	}
+
+	.turno-card:nth-child(1) {
+		animation-delay: .2s;
+	}
+
+	.turno-card:nth-child(2) {
+		animation-delay: .24s;
+	}
+
+	.turno-card:nth-child(3) {
+		animation-delay: .28s;
+	}
+
+	.turno-card:nth-child(4) {
+		animation-delay: .32s;
+	}
+
+	.turno-card:nth-child(5) {
+		animation-delay: .36s;
+	}
+
+	.turno-card:nth-child(6) {
+		animation-delay: .4s;
+	}
+
+	.turno-card:nth-child(n+7) {
+		animation-delay: .44s;
+	}
+
+	.empty-card {
+		opacity: 0;
+		animation: rise-in .5s ease .25s both;
+	}
+}

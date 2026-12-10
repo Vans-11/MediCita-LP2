@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<title>MediCita – Horarios Médicos</title>
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<link rel="stylesheet" th:href="@{/css/Sub-Pages-Admin-Css/horariosAdmin.css}">
+</head>
+
+<body>
+	<div class="vitals-field" aria-hidden="true">
+		<svg viewBox="0 0 1200 140" preserveAspectRatio="none">
+			<path class="ekg-line"
+				d="M0,70 L160,70 L185,70 L200,20 L215,120 L230,70 L260,70 L290,70 L305,55 L320,70 L420,70 L440,70 L455,20 L470,120 L485,70 L515,70 L600,70 L900,70 L920,70 L935,20 L950,120 L965,70 L995,70 L1200,70" />
+			<path class="ekg-line delay"
+				d="M0,70 L160,70 L185,70 L200,20 L215,120 L230,70 L260,70 L290,70 L305,55 L320,70 L420,70 L440,70 L455,20 L470,120 L485,70 L515,70 L600,70 L900,70 L920,70 L935,20 L950,120 L965,70 L995,70 L1200,70" />
+		</svg>
+	</div>
+	<aside class="sidebar">
+		<div class="sb-brand"><i class="fas fa-hospital-alt"></i><span>MediCita</span></div>
+		<div class="sb-user">
+			<div class="sb-user-name"><i class="fas fa-user-shield"></i> <span
+					th:text="${nombre + ' ' + apellido}">Admin</span></div>
+			<div class="sb-user-role">Administrador del sistema</div>
+		</div>
+		<span class="sb-section">Gestión Clínica</span>
+		<a class="sb-item" th:href="@{/admin/dashboard}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+		<a class="sb-item" th:href="@{/admin/pacientes}"><i class="fas fa-users"></i> Pacientes</a>
+		<a class="sb-item" th:href="@{/admin/medicos}"><i class="fas fa-user-md"></i> Médicos</a>
+		<a class="sb-item" th:href="@{/admin/especialidades}"><i class="fas fa-stethoscope"></i> Especialidades</a>
+		<a class="sb-item active" th:href="@{/admin/horarios}"><i class="fas fa-clock"></i> Horarios Médicos</a>
+		<a class="sb-item" th:href="@{/admin/reportes}"><i class="fas fa-chart-pie"></i> Reportes y Farmacia</a>
+
+		<div class="sb-divider"></div>
+		<span class="sb-section">Auditoría Operativa</span>
+		<a class="sb-item" th:href="@{/admin/citas}"><i class="fas fa-calendar-check"></i> Todas las Citas</a>
+		<a class="sb-item" th:href="@{/admin/finanzas}"><i class="fas fa-file-invoice-dollar"></i> Ingresos y Pagos</a>
+		<a class="sb-item" th:href="@{/admin/donaciones}"><i class="fas fa-hand-holding-dollar"></i> Donaciones</a>
+		<div class="sb-logout">
+			<form th:action="@{/logout}" method="post"><button type="submit" class="btn-logout"><i
+						class="fas fa-sign-out-alt"></i> Cerrar Sesión</button></form>
+		</div>
+	</aside>
+
+	<main class="main">
+		<div class="topbar">
+			<div>
+				<h1><i class="fas fa-calendar-alt"></i> Generador de Horarios</h1>
+				<p>Configura turnos masivos de trabajo para el staff médico</p>
+			</div>
+			<form th:action="@{/admin/horarios/limpiar}" method="post">
+				<button type="submit" class="btn-back" style="border-color: #ef4444; color: #fca5a5;"
+					onclick="return confirm('¿Seguro que deseas ELIMINAR de la base de datos todos los horarios de fechas pasadas que no fueron reservados por ningún paciente?')">
+					<i class="fas fa-broom"></i> Limpiar BD Horarios
+				</button>
+			</form>
+		</div>
+
+		<div th:if="${msg}" class="alert alert-success"><i class="fas fa-check-circle"></i> <span
+				th:text="${msg}"></span></div>
+		<div th:if="${error}" class="alert"
+			style="background: #451a1a; color: #fca5a5; border-left: 4px solid #ef4444; margin-bottom: 1.2rem;">
+			<i class="fas fa-exclamation-triangle"></i> <span th:text="${error}"></span>
+		</div>
+
+		<div class="schedule-container">
+			<div class="card-ficha">
+				<h3><i class="fas fa-user-check"></i> 1. Selección de Médico</h3>
+				<div class="form-group">
+					<label>Buscar Médico Activo:</label>
+					<select id="medicoSelect" name="idMedico" form="formGenerador" onchange="actualizarFicha()"
+						required>
+						<option value="" disabled selected>Seleccione un doctor...</option>
+						<option th:each="m : ${medicos}" th:value="${m.idMedico}" th:data-nombre="${m.nombreCompleto}"
+							th:data-cmp="${m.cmp}" th:data-esp="${m.especialidad}"
+							th:text="${m.nombreCompleto} + ' - ' + ${m.especialidad}"></option>
+					</select>
+				</div>
+
+				<div class="doctor-profile" id="fichaDoctor" style="display: none;">
+					<div class="doc-avatar"><i class="fas fa-user-md"></i></div>
+					<div class="doc-info">
+						<h4 id="f-nombre">Dr. Nombre</h4>
+						<p class="doc-esp" id="f-esp">Especialidad</p>
+						<p class="doc-cmp">CMP Registrado: <span id="f-cmp"
+								style="color:white; font-weight:bold;">0000</span></p>
+					</div>
+				</div>
+			</div>
+
+			<div class="card-form">
+				<h3><i class="fas fa-cogs"></i> 2. Configuración de Turnos</h3>
+				<form id="formGenerador" th:action="@{/admin/horarios/generar}" method="post" th:object="${horarioDTO}">
+					<div class="form-grid">
+						<div class="form-group">
+							<label>Fecha de Inicio</label>
+							<input type="date" th:field="*{fechaInicio}" required>
+						</div>
+						<div class="form-group">
+							<label>Fecha de Fin</label>
+							<input type="date" th:field="*{fechaFin}" required>
+						</div>
+						<div class="form-group">
+							<label>Hora de Ingreso</label>
+							<input type="time" th:field="*{horaInicio}" required>
+						</div>
+						<div class="form-group">
+							<label>Hora de Salida</label>
+							<input type="time" th:field="*{horaFin}" required>
+						</div>
+						<div class="form-group full">
+							<label>Duración por Cita</label>
+							<select th:field="*{intervalo}" required>
+								<option value="15">15 minutos (Rápido)</option>
+								<option value="20">20 minutos (Estándar)</option>
+								<option value="30">30 minutos (Recomendado)</option>
+								<option value="45">45 minutos (Especialidad)</option>
+								<option value="60">60 minutos (1 hora)</option>
+							</select>
+						</div>
+					</div>
+					<button type="submit" class="btn-primary" style="width: 100%; margin-top: 1.5rem;"
+						onclick="return confirm('¿Seguro que deseas generar todos estos horarios?')">
+						<i class="fas fa-magic"></i> Crear Horario Masivo
+					</button>
+				</form>
+			</div>
+		</div>
+	</main>
+	<script>
+		function actualizarFicha() {
+			const select = document.getElementById("medicoSelect");
+			const option = select.options[select.selectedIndex];
+			const ficha = document.getElementById("fichaDoctor");
+
+			if (option.value) {
+				document.getElementById("f-nombre").innerText = "Dr(a). " + option.getAttribute("data-nombre");
+				document.getElementById("f-cmp").innerText = option.getAttribute("data-cmp");
+				document.getElementById("f-esp").innerText = option.getAttribute("data-esp");
+				ficha.style.display = "block";
+			} else {
+				ficha.style.display = "none";
+			}
+		}
+	</script>
+</body>
+
+</html>

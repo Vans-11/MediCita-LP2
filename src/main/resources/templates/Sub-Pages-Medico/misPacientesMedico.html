@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<title>MediCita - Mis Pacientes</title>
+
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<link rel="stylesheet" th:href="@{/css/Sub-Pages-Medico-Css/principalMedico.css}">
+	<link rel="stylesheet" th:href="@{/css/Sub-Pages-Medico-Css/misPacientesMedico.css}">
+</head>
+
+<body>
+	<div class="vitals-field" aria-hidden="true">
+		<svg viewBox="0 0 1200 140" preserveAspectRatio="none">
+			<path class="ekg-line"
+				d="M0,70 L160,70 L185,70 L200,20 L215,120 L230,70 L260,70 L290,70 L305,55 L320,70 L420,70 L440,70 L455,20 L470,120 L485,70 L515,70 L600,70 L900,70 L920,70 L935,20 L950,120 L965,70 L995,70 L1200,70" />
+			<path class="ekg-line delay"
+				d="M0,70 L160,70 L185,70 L200,20 L215,120 L230,70 L260,70 L290,70 L305,55 L320,70 L420,70 L440,70 L455,20 L470,120 L485,70 L515,70 L600,70 L900,70 L920,70 L935,20 L950,120 L965,70 L995,70 L1200,70" />
+		</svg>
+	</div>
+
+	<aside class="sidebar">
+		<div class="sb-brand"><i class="fas fa-heartbeat"></i><span>MediCita</span></div>
+
+		<div class="sb-user">
+			<div class="sb-user-name"><i class="fas fa-user-md"></i> Dr. <span th:text="${apellido}">Médico</span></div>
+			<div class="sb-user-role" th:text="${especialidad}">Especialidad</div>
+		</div>
+
+		<span class="sb-section">Mi Consultorio</span>
+		<a class="sb-item" th:href="@{/medico/dashboard}"><i class="fas fa-desktop"></i> Mi Escritorio</a>
+		<a class="sb-item" th:href="@{/medico/citas-hoy}"><i class="fas fa-calendar-day"></i> Citas de Hoy</a>
+		<a class="sb-item" th:href="@{/medico/agenda}"><i class="fas fa-clock"></i> Mi Agenda (Horarios)</a>
+		<a class="sb-item" th:href="@{/medico/turnos-libres}"><i class="fas fa-calendar-plus"></i> Mis Turnos Libres</a>
+
+		<div class="sb-divider"></div>
+
+		<span class="sb-section">Atención al Paciente</span>
+		<a class="sb-item active" th:href="@{/medico/pacientes}"><i class="fas fa-users"></i> Mis Pacientes</a>
+		<a class="sb-item" th:href="@{/medico/historiales}"><i class="fas fa-notes-medical"></i> Historiales Clínicos</a>
+
+		<div class="sb-divider"></div>
+
+		<span class="sb-section">Mi Cuenta</span>
+		<a class="sb-item" th:href="@{/medico/reconocimientos}"><i class="fas fa-heart"></i> Mis Reconocimientos</a>
+		<a class="sb-item" th:href="@{/medico/ajustes}"><i class="fas fa-cog"></i> Ajustes Médico</a>
+
+		<div class="sb-logout">
+			<form th:action="@{/logout}" method="post">
+				<button type="submit" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Salir del turno</button>
+			</form>
+		</div>
+	</aside>
+
+	<main class="main">
+
+		<div class="topbar">
+			<div>
+				<h1><i class="fas fa-users"></i> Mis Pacientes</h1>
+				<p>Pacientes atendidos por Dr(a). <span th:text="${nombre + ' ' + apellido}">Médico</span></p>
+			</div>
+		</div>
+
+		<div class="filter-box">
+			<div class="search-wrap">
+				<i class="fas fa-search"></i>
+				<input type="text" id="buscarPaciente" placeholder="Buscar por paciente, DNI o sexo...">
+			</div>
+
+			<select id="ordenAtenciones">
+				<option value="mayor">Más atendidos primero</option>
+				<option value="menor">Menos atendidos primero</option>
+				<option value="reciente">Última atención reciente</option>
+				<option value="antigua">Última atención antigua</option>
+			</select>
+		</div>
+
+		<div class="ranking-card" th:if="${pacientes != null and !pacientes.isEmpty()}">
+
+			<div class="patient-row"
+				th:each="p, iter : ${pacientes}"
+				th:attr="data-nombre=${p.nombrePaciente}, data-dni=${p.dni}, data-sexo=${p.sexo}, data-total=${p.totalAtenciones}, data-fecha=${p.ultimaAtencion}">
+
+				<div class="rank-number" th:text="${iter.index + 1}">1</div>
+
+				<div class="patient-info">
+					<h3><i class="fas fa-user-injured"></i> <span th:text="${p.nombrePaciente}">Paciente</span></h3>
+					<p>
+						<b>DNI:</b> <span th:text="${p.dni}">00000000</span>
+						&nbsp; | &nbsp;
+						<b>Sexo:</b> <span th:text="${p.sexo}">M</span>
+					</p>
+				</div>
+
+				<div class="patient-meta">
+					<span class="badge-date">
+						<i class="fas fa-calendar"></i>
+						<span th:text="${p.ultimaAtencion}">2026-06-28</span>
+					</span>
+
+					<span class="badge-count">
+						<span th:text="${p.totalAtenciones}">1</span> atenciones
+					</span>
+				</div>
+			</div>
+
+		</div>
+
+		<div class="empty-card" th:if="${pacientes == null or pacientes.isEmpty()}">
+			<h3><i class="fas fa-info-circle"></i> Sin pacientes atendidos</h3>
+			<p>Aún no tienes pacientes con citas atendidas.</p>
+		</div>
+
+	</main>
+
+	<script>
+		const buscar = document.getElementById("buscarPaciente");
+		const orden = document.getElementById("ordenAtenciones");
+		const contenedor = document.querySelector(".ranking-card");
+
+		function filtrarOrdenar() {
+			if (!contenedor) return;
+
+			const texto = buscar.value.toLowerCase();
+			let filas = Array.from(document.querySelectorAll(".patient-row"));
+
+			filas.forEach(row => {
+				const nombre = row.dataset.nombre.toLowerCase();
+				const dni = row.dataset.dni.toLowerCase();
+				const sexo = row.dataset.sexo.toLowerCase();
+
+				const visible = nombre.includes(texto) || dni.includes(texto) || sexo.includes(texto);
+				row.style.display = visible ? "grid" : "none";
+			});
+
+			filas.sort((a, b) => {
+				if (orden.value === "mayor") return Number(b.dataset.total) - Number(a.dataset.total);
+				if (orden.value === "menor") return Number(a.dataset.total) - Number(b.dataset.total);
+				if (orden.value === "reciente") return new Date(b.dataset.fecha) - new Date(a.dataset.fecha);
+				return new Date(a.dataset.fecha) - new Date(b.dataset.fecha);
+			});
+
+			filas.forEach((row, index) => {
+				row.querySelector(".rank-number").innerText = index + 1;
+				contenedor.appendChild(row);
+			});
+		}
+
+		buscar.addEventListener("input", filtrarOrdenar);
+		orden.addEventListener("change", filtrarOrdenar);
+	</script>
+
+</body>
+</html>

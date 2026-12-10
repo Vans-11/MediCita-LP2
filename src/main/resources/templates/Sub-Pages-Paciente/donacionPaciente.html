@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>MediCita - Donación</title>
+
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<link rel="stylesheet" th:href="@{/css/Sub-Pages-Paciente-Css/principalPaciente.css}">
+</head>
+
+<body>
+
+	<aside class="sidebar">
+		<div class="sb-brand">
+			<i class="fas fa-plus-square"></i>
+			<span>MediCita</span>
+		</div>
+
+		<div class="sb-user">
+			<div class="sb-user-name">
+				<i class="fas fa-user"></i>
+				<span th:text="${nombre + ' ' + apellido}">Juan Pérez</span>
+			</div>
+			<div class="sb-user-role">Paciente</div>
+		</div>
+
+		<span class="sb-section">Mi Salud</span>
+		<a class="sb-item" th:href="@{/paciente/dashboard}">
+			<i class="fas fa-home"></i> Inicio
+		</a>
+
+		<a class="sb-item" th:href="@{/paciente/dashboard}">
+			<i class="fas fa-id-card"></i> Mi Ficha Médica
+		</a>
+
+		<div class="sb-divider"></div>
+
+		<span class="sb-section">Atenciones</span>
+		<a class="sb-item" th:href="@{/paciente/reservar}">
+			<i class="fas fa-calendar-plus"></i> Reservar Cita
+		</a>
+
+		<a class="sb-item" th:href="@{/paciente/mis-citas}">
+			<i class="fas fa-list"></i> Mis Citas
+		</a>
+
+		<a class="sb-item" th:href="@{/paciente/historial}">
+			<i class="fas fa-file-medical"></i> Historial y Recetas
+		</a>
+
+		<div class="sb-divider"></div>
+
+		<span class="sb-section">Pagos y Ayuda</span>
+		<a class="sb-item" th:href="@{/paciente/pagos}">
+			<i class="fas fa-credit-card"></i> Mis Pagos
+		</a>
+
+		<a class="sb-item active" th:href="@{/paciente/donar}">
+			<i class="fas fa-hand-holding-heart"></i> Hacer una Donación
+		</a>
+
+		<div class="sb-logout">
+			<form th:action="@{/logout}" method="post">
+				<button type="submit" class="btn-logout">
+					<i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+				</button>
+			</form>
+		</div>
+	</aside>
+
+	<main class="main">
+
+		<div class="topbar">
+			<div>
+				<h1><i class="fas fa-hand-holding-heart"></i> Donación a Médico</h1>
+				<p>
+					Hola, <span th:text="${nombre}">Juan</span>.
+					Puedes realizar una donación voluntaria a un médico que te atendió correctamente.
+				</p>
+			</div>
+		</div>
+
+		<div class="stats-grid">
+			<div class="stat-card">
+				<div class="stat-icon yellow">
+					<i class="fas fa-hand-holding-dollar"></i>
+				</div>
+				<div>
+					<div class="stat-value">Donación</div>
+					<div class="stat-label">Aporte voluntario</div>
+				</div>
+			</div>
+
+			<div class="stat-card">
+				<div class="stat-icon green">
+					<i class="fas fa-user-md"></i>
+				</div>
+				<div>
+					<div class="stat-value">Médico</div>
+					<div class="stat-label">Solo médicos Activos</div>
+				</div>
+			</div>
+
+			<div class="stat-card">
+				<div class="stat-icon indigo">
+					<i class="fas fa-shield-alt"></i>
+				</div>
+				<div>
+					<div class="stat-value">Seguro</div>
+					<div class="stat-label">Registro confiable</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="section-title">
+			<i class="fas fa-heart"></i> Registrar donación
+		</div>
+
+		<div class="profile-panel" style="display:block;">
+			<h3><i class="fas fa-hand-holding-medical"></i> Datos de la Donación</h3>
+
+			<form th:action="@{/paciente/donacion/guardar}" method="post">
+
+				<div class="profile-grid">
+
+					<div class="form-group">
+						<label>Médico que te atendió</label>
+						<select name="id_medico" required>
+							<option value="">Seleccione un médico...</option>
+
+							<option th:each="m : ${medicosAtendidos}" th:value="${m[0]}"
+								th:text="${m[1] + ' ' + m[2] + ' - ' + m[3]}">
+								Dr. Demo - Especialidad
+							</option>
+						</select>
+					</div>
+
+					<div class="form-group">
+						<label>Monto de donación</label>
+						<input type="number" name="monto" step="0.01" min="1" required placeholder="Ej: 20.00">
+					</div>
+
+					<div class="form-group">
+						<label>Método de pago</label>
+						<select name="metodo_pago" required>
+							<option value="">Seleccione...</option>
+							<option value="TARJETA">Tarjeta</option>
+							<option value="YAPE">Yape</option>
+							<option value="EFECTIVO">Efectivo</option>
+						</select>
+					</div>
+
+					<div class="form-group" style="grid-column: 1 / -1;">
+						<label>Mensaje para el médico</label>
+						<input type="text" name="mensaje" maxlength="250"
+							placeholder="Mensaje opcional para agradecer su atención">
+					</div>
+
+				</div>
+
+				<button type="submit" class="btn-action btn-yellow">
+					<i class="fas fa-save"></i> Registrar Donación
+				</button>
+
+				<a th:href="@{/paciente/dashboard}" class="btn-action"
+					style="background:#e2e8f0; color:#333; margin-left:10px;">
+					Cancelar
+				</a>
+
+			</form>
+		</div>
+
+	</main>
+
+</body>
+
+</html>

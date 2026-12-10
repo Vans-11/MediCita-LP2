@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>MediCita - Portal del Paciente</title>
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<link rel="stylesheet" th:href="@{/css/Sub-Pages-Paciente-Css/principalPaciente.css}">
+</head>
+
+<body>
+	<div class="vitals-field" aria-hidden="true">
+		<svg viewBox="0 0 1200 140" preserveAspectRatio="none">
+			<path class="ekg-line"
+				d="M0,70 L160,70 L185,70 L200,20 L215,120 L230,70 L260,70 L290,70 L305,55 L320,70 L420,70 L440,70 L455,20 L470,120 L485,70 L515,70 L600,70 L900,70 L920,70 L935,20 L950,120 L965,70 L995,70 L1200,70" />
+			<path class="ekg-line delay"
+				d="M0,70 L160,70 L185,70 L200,20 L215,120 L230,70 L260,70 L290,70 L305,55 L320,70 L420,70 L440,70 L455,20 L470,120 L485,70 L515,70 L600,70 L900,70 L920,70 L935,20 L950,120 L965,70 L995,70 L1200,70" />
+		</svg>
+	</div>
+	<aside class="sidebar">
+		<div class="sb-brand"><i class="fas fa-plus-square"></i><span>MediCita</span></div>
+		<div class="sb-user">
+			<div class="sb-user-name"><i class="fas fa-user"></i> <span
+					th:text="${pacienteDTO.nombre + ' ' + pacienteDTO.apellido}">Paciente</span></div>
+			<div class="sb-user-role">Paciente</div>
+		</div>
+		<span class="sb-section">Mi Salud</span>
+		<a class="sb-item active" th:href="@{/paciente/dashboard}"><i class="fas fa-home"></i> Inicio</a>
+		<a class="sb-item" href="javascript:void(0)"
+			onclick="document.getElementById('modalFicha').style.display='flex'"><i class="fas fa-id-card"></i> Mi Ficha
+			Médica</a>
+
+		<div class="sb-divider"></div>
+		<span class="sb-section">Atenciones</span>
+		<a class="sb-item" href="javascript:void(0)" onclick="cargarCitasPacientes('/paciente/reservar')"><i
+				class="fas fa-calendar-plus"></i> Reservar Cita</a>
+		<a class="sb-item" href="javascript:void(0)" onclick="cargarCitasPacientes('/paciente/mis-citas')"><i
+				class="fas fa-list-ul"></i> Mis Citas</a>
+		<a class="sb-item" href="javascript:void(0)" onclick="cargarCitasPacientes('/paciente/historial')"><i
+				class="fas fa-notes-medical"></i> Historial y Recetas</a>
+
+		<div class="sb-divider"></div>
+		<span class="sb-section">Pagos y Ayuda</span>
+		<a class="sb-item" href="javascript:void(0)" onclick="cargarCitasPacientes('/paciente/pagos')"><i
+				class="fas fa-credit-card"></i> Mis Pagos</a>
+		<a class="sb-item" href="javascript:void(0)" onclick="cargarCitasPacientes('/paciente/estado-cuenta')"><i
+				class="fas fa-file-invoice-dollar"></i> Mi Estado de Cuenta</a>
+		<a class="sb-item" href="javascript:void(0)" onclick="cargarCitasPacientes('/paciente/donar')"><i
+				class="fas fa-hand-holding-heart"></i> Hacer una Donación</a>
+
+		<div class="sb-logout">
+			<form th:action="@{/logout}" method="post"><button type="submit" class="btn-logout"><i
+						class="fas fa-sign-out-alt"></i> Cerrar Sesión</button></form>
+		</div>
+	</aside>
+
+	<main class="main">
+		<div class="topbar">
+			<div>
+				<h1><i class="fas fa-clinic-medical"></i> Portal del Paciente</h1>
+				<p>Hola, <span th:text="${pacienteDTO.nombre}"></span>. Gestiona tus citas y revisa tu salud aquí.</p>
+			</div>
+		</div>
+
+		<div class="stats-grid">
+			<div class="stat-card">
+				<div class="stat-icon blue"><i class="fas fa-clock"></i></div>
+				<div>
+					<div class="stat-value" th:text="${proximaCita}" style="font-size: 1.2rem;"></div>
+					<div class="stat-label">Próxima cita</div>
+				</div>
+			</div>
+			<div class="stat-card">
+				<div class="stat-icon orange"><i class="fas fa-file-invoice-dollar"></i></div>
+				<div>
+					<div class="stat-value" th:text="${pagosPendientes}">0</div>
+					<div class="stat-label">Citas por pagar</div>
+				</div>
+			</div>
+			<div class="stat-card">
+				<div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+				<div>
+					<div class="stat-value" th:text="${citasAtendidas}">0</div>
+					<div class="stat-label">Atenciones finalizadas</div>
+				</div>
+			</div>
+			<div class="stat-card">
+				<div class="stat-icon purple"><i class="fas fa-calendar-check"></i></div>
+				<div>
+					<div class="stat-value" th:text="${citasReservadas}">0</div>
+					<div class="stat-label">Citas pagadas (Reserva)</div>
+				</div>
+			</div>
+		</div>
+
+		<div id="contenedorPrincipalPaciente">
+			<div class="section-title"><i class="fas fa-location-arrow"></i> ¿Qué deseas hacer hoy?</div>
+			<div class="actions-grid">
+				<div class="action-card blue">
+					<h3><i class="fas fa-calendar-plus"></i> Reservar Cita</h3>
+					<p>Busca disponibilidad por especialidad o médico y asegura tu turno.</p>
+					<button class="btn-action btn-blue" onclick="cargarCitasPacientes('/paciente/reservar')">Nueva
+						Reserva</button>
+				</div>
+				<div class="action-card teal">
+					<h3><i class="fas fa-credit-card"></i> Pagar Consulta</h3>
+					<p>Abona el costo de tus citas pendientes de forma segura.</p>
+					<button class="btn-action btn-teal" onclick="cargarCitasPacientes('/paciente/pagos')">Ir a
+						Pagos</button>
+				</div>
+				<div class="action-card purple">
+					<h3><i class="fas fa-notes-medical"></i> Mi Historial</h3>
+					<p>Revisa los diagnósticos y recomendaciones de atenciones pasadas.</p>
+					<button class="btn-action btn-purple" onclick="cargarCitasPacientes('/paciente/historial')">Ver
+						Historial</button>
+				</div>
+				<div class="action-card yellow">
+					<h3><i class="fas fa-hand-holding-heart"></i> Apoya a la Clínica</h3>
+					<p>Realiza una donación voluntaria para tu médico favorito.</p>
+					<button class="btn-action btn-yellow" onclick="cargarCitasPacientes('/paciente/donar')">Hacer
+						Donación</button>
+				</div>
+			</div>
+
+			<div class="section-title" style="margin-top: 2rem;"><i class="fas fa-star"></i> Mis Médicos de Confianza
+			</div>
+			<div
+				style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-bottom: 2rem;">
+
+				<div th:each="m : ${medicosFrecuentes}"
+					style="background: #1e1e2d; border: 1px solid #2b2b40; border-radius: 12px; padding: 1.5rem; display: flex; align-items: center; gap: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.3);">
+					<div
+						style="width: 50px; height: 50px; background: #3b82f6; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 1.5rem; color: white;">
+						<i class="fas fa-user-md"></i>
+					</div>
+					<div>
+						<h4 style="font-size: 1rem; color: #fff; margin-bottom: 3px;" th:text="${m.nombreCompleto}">
+						</h4>
+						<p style="font-size: 0.8rem; color: #888; margin-bottom: 5px;" th:text="${m.especialidad}"></p>
+						<span
+							style="font-size: 0.75rem; background: #151521; color: #10b981; padding: 3px 8px; border-radius: 4px; border: 1px solid #1a3a2a;"
+							th:text="${m.atenciones + ' atenciones contigo'}"></span>
+					</div>
+					<button class="btn-action btn-teal"
+						style="margin-left: auto; padding: 10px; min-width: auto; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;"
+						th:onclick="|cargarCitasPacientes('/paciente/donar?idDoctor=${m.idUsuarioMedico}')|"
+						title="Agradecer con donación">
+						<i class="fas fa-gift"></i>
+					</button>
+				</div>
+
+				<div th:if="${#lists.isEmpty(medicosFrecuentes)}"
+					style="grid-column: 1/-1; background: #1e1e2d; padding: 20px; border-radius: 10px; color: #888; text-align: center; border: 1px dashed #2b2b40;">
+					Aún no tienes atenciones finalizadas. Tus médicos favoritos aparecerán aquí.
+				</div>
+			</div>
+		</div>
+	</main>
+
+	<div class="modal-overlay" id="modalFicha" th:style="${perfilIncompleto} ? 'display:flex' : 'display:none'"
+		th:data-incompleto="${perfilIncompleto}"
+		onclick="if(event.target===this && this.getAttribute('data-incompleto') === 'false') this.style.display='none'">
+
+		<div class="modal">
+			<div class="modal-header">
+				<h3><i class="fas fa-id-card"></i> Mi Ficha Médica</h3>
+				<button th:if="${!perfilIncompleto}"
+					onclick="document.getElementById('modalFicha').style.display='none'"
+					class="modal-close">&times;</button>
+			</div>
+			<div th:if="${perfilIncompleto}" class="alert"
+				style="background:#451a1a; color:#fca5a5; border-left:4px solid #ef4444; margin-bottom:1rem; padding:10px; font-size:0.9rem;">
+				<i class="fas fa-exclamation-triangle"></i> Completa tu información para continuar.
+			</div>
+			<form th:action="@{/paciente/actualizar-ficha}" method="post">
+				<div class="form-grid">
+					<div class="form-group"><label>Nombres</label><input type="text" th:value="${pacienteDTO.nombre}"
+							disabled></div>
+					<div class="form-group"><label>Apellidos</label><input type="text"
+							th:value="${pacienteDTO.apellido}" disabled></div>
+					<div class="form-group"><label>Fecha de Nacimiento</label><input type="date" name="fechaNacimiento"
+							th:value="${pacienteDTO.fechaNacimiento}" required></div>
+					<div class="form-group"><label>Sexo Biológico</label>
+						<select name="sexo" required>
+							<option value="" disabled th:selected="${pacienteDTO.sexo == null}">Seleccionar...</option>
+							<option value="M" th:selected="${pacienteDTO.sexo == 'M'}">Masculino</option>
+							<option value="F" th:selected="${pacienteDTO.sexo == 'F'}">Femenino</option>
+						</select>
+					</div>
+					<div class="form-group full"><label>Dirección Actual</label><input type="text" name="direccion"
+							th:value="${pacienteDTO.direccion}" required placeholder="Ej: Av. Principal 123"></div>
+				</div>
+				<div class="modal-actions">
+					<button type="submit" class="btn-primary"><i class="fas fa-save"></i> Guardar Ficha</button>
+					<button th:if="${!perfilIncompleto}" type="button" class="btn-cancel"
+						onclick="document.getElementById('modalFicha').style.display='none'">Cerrar</button>
+				</div>
+			</form>
+		</div>
+	</div>
+
+	<script>
+		// Función principal para cargar las vistas dinámicas
+		function cargarCitasPacientes(url) {
+			fetch(url)
+				.then(response => response.text())
+				.then(html => {
+					document.getElementById('contenedorPrincipalPaciente').innerHTML = html;
+					window.scrollTo({top: 0, behavior: 'smooth'});
+				})
+				.catch(error => console.error('Error cargando la vista:', error));
+		}
+
+
+		function filtrarReservas() {
+			const buscador = document.getElementById('buscadorReservas');
+			if (!buscador) return;
+
+			const textoBuscar = buscador.value.toLowerCase();
+			const tarjetas = document.querySelectorAll('.rc-card');
+
+			tarjetas.forEach(tarjeta => {
+				const contenido = tarjeta.innerText.toLowerCase();
+				if (contenido.includes(textoBuscar)) {
+					tarjeta.style.display = '';
+				} else {
+					tarjeta.style.display = 'none';
+				}
+			});
+		}
+
+		function filtrarMisCitas() {
+			const buscador = document.getElementById('buscadorMisCitas');
+			if (!buscador) return;
+
+			const textoBuscar = buscador.value.toLowerCase();
+			const tarjetas = document.querySelectorAll('.mc-card');
+
+			tarjetas.forEach(tarjeta => {
+				const contenido = tarjeta.innerText.toLowerCase();
+				if (contenido.includes(textoBuscar)) {
+					tarjeta.style.display = '';
+				} else {
+					tarjeta.style.display = 'none';
+				}
+			});
+		}
+	</script>
+</body>
+
+</html>
+</body>
+
+</html>
