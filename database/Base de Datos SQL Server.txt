@@ -1,0 +1,291 @@
+USE master;
+GO
+
+-- =========================================================================
+-- 1. DESTRUCCIÓN SEGURA DE LA BASE DE DATOS ANTERIOR
+-- =========================================================================
+IF EXISTS (SELECT name FROM sys.databases WHERE name = 'MediCita')
+BEGIN
+    ALTER DATABASE MediCita SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+    DROP DATABASE MediCita;
+END
+GO
+
+-- =========================================================================
+-- 2. CREACIÓN DESDE CERO
+-- =========================================================================
+CREATE DATABASE MediCita;
+GO
+
+USE MediCita;
+GO
+
+-- =========================================================================
+-- 3. ESTRUCTURA DE TABLAS (DDL)
+-- =========================================================================
+
+CREATE TABLE tb_Usuario(
+    id_usuario INT IDENTITY(1,1) NOT NULL,
+    nombre NVARCHAR(100) NOT NULL,
+    apellido NVARCHAR(100) NOT NULL,
+    dni CHAR(8) NOT NULL,
+    email NVARCHAR(200) NOT NULL,
+    telefono CHAR(9) NOT NULL,
+    username NVARCHAR(100) NOT NULL,
+    password NVARCHAR(100) NOT NULL,
+    rol NVARCHAR(20) NOT NULL,
+    estado CHAR(1) NOT NULL CONSTRAINT DF_Usuario_Estado DEFAULT 'A',
+    CONSTRAINT PK_Usuario PRIMARY KEY (id_usuario),
+    CONSTRAINT UQ_Usuario_DNI UNIQUE (dni),
+    CONSTRAINT UQ_Usuario_Email UNIQUE (email),
+    CONSTRAINT UQ_Usuario_Username UNIQUE (username),
+    CONSTRAINT CK_Usuario_Rol CHECK (rol IN ('PACIENTE', 'MEDICO', 'ADMIN')),
+    CONSTRAINT CK_Usuario_Estado CHECK (estado IN ('A', 'I'))
+);
+
+CREATE TABLE tb_Especialidad(
+    id_especialidad INT IDENTITY(1,1) NOT NULL,
+    nombre NVARCHAR(100) NOT NULL,
+    estado CHAR(1) NOT NULL CONSTRAINT DF_Especialidad_Estado DEFAULT 'A',
+    CONSTRAINT PK_Especialidad PRIMARY KEY (id_especialidad),
+    CONSTRAINT UQ_Especialidad_Nombre UNIQUE (nombre),
+    CONSTRAINT CK_Especialidad_Estado CHECK (estado IN ('A', 'I'))
+);
+
+CREATE TABLE tb_Medico(
+    id_medico INT IDENTITY(1,1) NOT NULL,
+    id_usuario INT NOT NULL,
+    cmp NVARCHAR(20) NOT NULL,
+    id_especialidad INT NOT NULL,
+    CONSTRAINT PK_Medico PRIMARY KEY (id_medico),
+    CONSTRAINT UQ_Medico_Usuario UNIQUE (id_usuario),
+    CONSTRAINT UQ_Medico_CMP UNIQUE (cmp),
+    CONSTRAINT FK_Medico_Usuario FOREIGN KEY (id_usuario) REFERENCES tb_Usuario(id_usuario),
+    CONSTRAINT FK_Medico_Especialidad FOREIGN KEY (id_especialidad) REFERENCES tb_Especialidad(id_especialidad)
+);
+
+CREATE TABLE tb_Paciente(
+    id_paciente INT IDENTITY(1,1) NOT NULL,
+    id_usuario INT NOT NULL,
+    fecha_nacimiento DATE NOT NULL,
+    sexo CHAR(1) NOT NULL,
+    direccion NVARCHAR(200) NOT NULL,
+    CONSTRAINT PK_Paciente PRIMARY KEY (id_paciente),
+    CONSTRAINT UQ_Paciente_Usuario UNIQUE (id_usuario),
+    CONSTRAINT FK_Paciente_Usuario FOREIGN KEY (id_usuario) REFERENCES tb_Usuario(id_usuario),
+    CONSTRAINT CK_Paciente_Sexo CHECK (sexo IN ('M', 'F', 'O'))
+);
+
+CREATE TABLE tb_Horario(
+    id_horario INT IDENTITY(1,1) NOT NULL,
+    id_medico INT NOT NULL,
+    fecha DATE NOT NULL,
+    hora_inicio TIME NOT NULL,
+    hora_fin TIME NOT NULL,
+    CONSTRAINT PK_Horario PRIMARY KEY (id_horario),
+    CONSTRAINT FK_Horario_Medico FOREIGN KEY (id_medico) REFERENCES tb_Medico(id_medico),
+    CONSTRAINT CK_Horario_Horas CHECK (hora_inicio < hora_fin)
+);
+
+CREATE TABLE tb_Cita(
+    id_cita INT IDENTITY(1,1) NOT NULL,
+    id_paciente INT NOT NULL,
+    id_horario INT NOT NULL,
+    motivo NVARCHAR(250) NOT NULL,
+    estado NVARCHAR(20) NOT NULL CONSTRAINT DF_Cita_Estado DEFAULT 'PENDIENTE',
+    fecha_registro DATETIME NOT NULL CONSTRAINT DF_Cita_FechaRegistro DEFAULT GETDATE(),
+    CONSTRAINT PK_Cita PRIMARY KEY (id_cita),
+    CONSTRAINT FK_Cita_Paciente FOREIGN KEY (id_paciente) REFERENCES tb_Paciente(id_paciente),
+    CONSTRAINT FK_Cita_Horario FOREIGN KEY (id_horario) REFERENCES tb_Horario(id_horario),
+    CONSTRAINT CK_Cita_Estado CHECK (estado IN ('PENDIENTE', 'RESERVA', 'CANCELADA', 'ATENDIDA'))
+);
+
+CREATE TABLE tb_Historial(
+    id_historial INT IDENTITY(1,1) NOT NULL,
+    id_cita INT NOT NULL,
+    diagnostico NVARCHAR(MAX) NOT NULL,
+    tratamiento NVARCHAR(MAX) NOT NULL,
+    observaciones NVARCHAR(MAX) NULL,
+    CONSTRAINT PK_Historial PRIMARY KEY (id_historial),
+    CONSTRAINT FK_Historial_Cita FOREIGN KEY (id_cita) REFERENCES tb_Cita(id_cita),
+    CONSTRAINT UQ_Historial_Cita UNIQUE (id_cita)
+);
+
+CREATE TABLE tb_Donacion(
+    id_donacion INT IDENTITY(1,1) NOT NULL,
+    id_usuario INT NULL, 
+    monto DECIMAL(10,2) NOT NULL,
+    metodo_pago NVARCHAR(50) NOT NULL,
+    fecha_donacion DATETIME NOT NULL CONSTRAINT DF_Donacion_Fecha DEFAULT GETDATE(),
+    mensaje NVARCHAR(250) NULL,
+    CONSTRAINT PK_Donacion PRIMARY KEY (id_donacion),
+    CONSTRAINT FK_Donacion_Usuario FOREIGN KEY (id_usuario) REFERENCES tb_Usuario(id_usuario),
+    CONSTRAINT CK_Donacion_Monto CHECK (monto > 0)
+);
+
+CREATE TABLE tb_Pago(
+    id_pago INT IDENTITY(1,1) NOT NULL,
+    id_cita INT NOT NULL,
+    monto DECIMAL(10,2) NOT NULL,
+    metodo_pago NVARCHAR(50) NOT NULL,
+    fecha_pago DATETIME NOT NULL CONSTRAINT DF_Pago_Fecha DEFAULT GETDATE(),
+    CONSTRAINT PK_Pago PRIMARY KEY (id_pago),
+    CONSTRAINT FK_Pago_Cita FOREIGN KEY (id_cita) REFERENCES tb_Cita(id_cita),
+    CONSTRAINT UQ_Pago_Cita UNIQUE (id_cita),
+    CONSTRAINT CK_Pago_Monto CHECK (monto >= 0)
+);
+
+CREATE TABLE tb_Receta(
+    id_receta INT IDENTITY(1,1) NOT NULL,
+    id_historial INT NOT NULL,
+    medicamento NVARCHAR(100) NOT NULL,
+    dosis NVARCHAR(100) NOT NULL,
+    frecuencia NVARCHAR(100) NOT NULL,
+    duracion NVARCHAR(100) NOT NULL,
+    CONSTRAINT PK_Receta PRIMARY KEY (id_receta),
+    CONSTRAINT FK_Receta_Historial FOREIGN KEY (id_historial) REFERENCES tb_Historial(id_historial)
+);
+GO
+
+-- =========================================================================
+-- 4. INSERCIÓN DE DATOS (Las semillas perfectas)
+-- =========================================================================
+
+-- 4.1 USUARIOS 
+INSERT INTO tb_Usuario (nombre, apellido, dni, email, telefono, username, password, rol, estado) VALUES
+('Carlos',  'Admin',    '11111111', 'admin1@medicita.com',  '999111222', 'admin01',    '1234', 'ADMIN',    'A'),
+('Laura',   'AdminDos', '22222222', 'admin2@medicita.com',  '999222333', 'admin02',    '1234', 'ADMIN',    'A'),
+('Roberto', 'Gomez',    '33333333', 'rgomez@medicita.com',  '988333444', 'rgomez_med', '1234', 'MEDICO',   'A'),
+('Maria',   'Salas',    '44444444', 'msalas@medicita.com',  '988444555', 'msalas_med', '1234', 'MEDICO',   'A'),
+('Jorge',   'Perez',    '55555555', 'jperez@medicita.com',  '988555666', 'jperez_med', '1234', 'MEDICO',   'A'),
+('Ana',     'Torres',   '66666666', 'atorres@medicita.com', '988666777', 'atorres_med','1234', 'MEDICO',   'A'),
+('Diego',   'Luna',     '71111111', 'dluna@medicita.com',   '988777888', 'dluna_med',  '1234', 'MEDICO',   'A'),
+('Lucia',   'Mendez',   '72222222', 'lmendez@medicita.com', '988888999', 'lmendez_med','1234', 'MEDICO',   'A'),
+('Hugo',    'Rios',     '73333333', 'hrios@medicita.com',   '988999000', 'hrios_med',  '1234', 'MEDICO',   'A'),
+('Carmen',  'Vega',     '74444444', 'cvega@medicita.com',   '988000111', 'cvega_med',  '1234', 'MEDICO',   'A'),
+('Raul',    'Soto',     '75555555', 'rsoto@medicita.com',   '988111222', 'rsoto_med',  '1234', 'MEDICO',   'A'),
+('Diana',   'Cruz',     '76666666', 'dcruz@medicita.com',   '988222333', 'dcruz_med',  '1234', 'MEDICO',   'A'),
+('Luis',    'Ramirez',  '77777777', 'lramirez@gmail.com',   '977777888', 'luis_pac',   '1234', 'PACIENTE', 'A'),
+('Elena',   'Vargas',   '88888888', 'evargas@gmail.com',    '977888999', 'elena_pac',  '1234', 'PACIENTE', 'A'),
+('Pedro',   'Castillo', '99999999', 'pcastillo@gmail.com',  '977999000', 'pedro_pac',  '1234', 'PACIENTE', 'A'),
+('Sofia',   'Rojas',    '10101010', 'srojas@gmail.com',     '977000111', 'sofia_pac',  '1234', 'PACIENTE', 'A'),
+('Miguel',  'Leon',     '20202020', 'mleon@gmail.com',      '977111222', 'miguel_pac', '1234', 'PACIENTE', 'A'),
+('Julia',   'Paz',      '30303030', 'jpaz@gmail.com',       '977222333', 'julia_pac',  '1234', 'PACIENTE', 'A'),
+('Andres',  'Sosa',     '40404040', 'asosa@gmail.com',      '977333444', 'andres_pac', '1234', 'PACIENTE', 'A'),
+('Valeria', 'Rios',     '50505050', 'vrios@gmail.com',      '977444555', 'valeria_pac','1234', 'PACIENTE', 'A'),
+('Mateo',   'Lazo',     '60606060', 'mlazo@gmail.com',      '977555666', 'mateo_pac',  '1234', 'PACIENTE', 'A'),
+('Rosa',    'Cueva',    '70707070', 'rcueva@gmail.com',     '977666777', 'rosa_pac',   '1234', 'PACIENTE', 'A'),
+('Martin',  'Silva',    '80808080', 'msilva@gmail.com',     '977777000', 'martin_pac', '1234', 'PACIENTE', 'A'),
+('Paula',   'Diaz',     '90909090', 'pdiaz@gmail.com',      '977888111', 'paula_pac',  '1234', 'PACIENTE', 'A'),
+('Kevin',   'Mora',     '12121212', 'kmora@gmail.com',      '977999222', 'kevin_pac',  '1234', 'PACIENTE', 'A'),
+('Clara',   'Ruiz',     '13131313', 'cruiz@gmail.com',      '977000333', 'clara_pac',  '1234', 'PACIENTE', 'A'),
+('Tomas',   'Nieto',    '14141414', 'tnieto@gmail.com',     '977111444', 'tomas_pac',  '1234', 'PACIENTE', 'A'),
+('Monica',  'Solis',    '15151515', 'msolis@gmail.com',     '977222555', 'monica_pac', '1234', 'PACIENTE', 'A'),
+('Javier',  'Cortes',   '16161616', 'jcortes@gmail.com',    '977333666', 'javier_pac', '1234', 'PACIENTE', 'A'),
+('Camila',  'Vera',     '17171717', 'cvera@gmail.com',      '977444777', 'camila_pac', '1234', 'PACIENTE', 'A'),
+('Oscar',   'Ortiz',    '18181818', 'oortiz@gmail.com',     '977555888', 'oscar_pac',  '1234', 'PACIENTE', 'A'),
+('Luz',     'Gallo',    '19191919', 'lgallo@gmail.com',     '977666999', 'luz_pac',    '1234', 'PACIENTE', 'A');
+
+-- 4.2 ESPECIALIDADES
+INSERT INTO tb_Especialidad (nombre, estado) VALUES
+('Medicina General', 'A'), ('Pediatria', 'A'), ('Cardiologia', 'A'), ('Dermatologia', 'A'), ('Neurologia', 'A'),
+('Traumatologia', 'A'), ('Ginecologia', 'A'), ('Oftalmologia', 'A'), ('Psiquiatria', 'A'), ('Urologia', 'A');
+
+-- 4.3 MEDICOS 
+INSERT INTO tb_Medico (id_usuario, cmp, id_especialidad) VALUES
+(3, 'CMP-1001', 1), (4, 'CMP-2002', 2), (5, 'CMP-3003', 3), (6, 'CMP-4004', 4), (7, 'CMP-5005', 5),
+(8, 'CMP-6006', 6), (9, 'CMP-7007', 7), (10,'CMP-8008', 8), (11,'CMP-9009', 9), (12,'CMP-1010', 10);
+
+-- 4.4 PACIENTES 
+INSERT INTO tb_Paciente (id_usuario, fecha_nacimiento, sexo, direccion) VALUES
+(13, '1990-05-15', 'M', 'Av. Las Flores 123, Lima'), (14, '1985-08-22', 'F', 'Calle Los Pinos 456, Lima'),
+(15, '1995-11-10', 'M', 'Jr. Huancayo 789, Lima'),   (16, '1998-02-28', 'F', 'Av. Arequipa 1010, Lima'),
+(17, '1980-12-05', 'M', 'Ca. Las Begonias 202, Lima'),(18, '1992-07-14', 'F', 'Av. Brasil 333, Lima'),
+(19, '1975-03-30', 'M', 'Jr. de la Union 444, Lima'), (20, '2005-09-12', 'F', 'Calle Tarata 555, Lima'),
+(21, '2015-01-20', 'M', 'Av. La Marina 666, Lima'),   (22, '1960-06-18', 'F', 'Jr. Bolognesi 777, Lima'),
+(23, '1988-10-25', 'M', 'Ca. Grau 888, Lima'),        (24, '2000-04-05', 'F', 'Av. Tacna 999, Lima'),
+(25, '1999-08-08', 'M', 'Jr. Lampa 111, Lima'),       (26, '1970-11-11', 'F', 'Ca. Cuzco 222, Lima'),
+(27, '1982-12-24', 'M', 'Av. Salaverry 100, Lima'),   (28, '1991-03-14', 'F', 'Jr. Ancash 333, Lima'),
+(29, '1989-09-09', 'M', 'Av. Wilson 444, Lima'),      (30, '2002-05-16', 'F', 'Ca. Libertad 555, Lima'),
+(31, '1978-01-30', 'M', 'Av. Abancay 666, Lima'),     (32, '1997-12-12', 'F', 'Jr. Ica 777, Lima');
+
+-- 4.5 HORARIOS MASIVOS
+INSERT INTO tb_Horario (id_medico, fecha, hora_inicio, hora_fin) VALUES
+(1, '2026-06-01', '08:00', '08:30'), (1, '2026-06-02', '09:00', '09:30'), (2, '2026-06-03', '10:00', '10:30'), 
+(3, '2026-06-04', '11:00', '11:30'), (4, '2026-06-05', '14:00', '14:30'), (5, '2026-06-06', '15:00', '15:30'),
+(6, '2026-06-07', '16:00', '16:30'), (7, '2026-06-08', '08:30', '09:00'), (8, '2026-06-09', '09:30', '10:00'),
+(9, '2026-06-10', '10:30', '11:00'), (10,'2026-06-11', '11:30', '12:00'), (1, '2026-06-12', '14:30', '15:00'),
+(2, '2026-06-13', '15:30', '16:00'), (3, '2026-06-14', '16:30', '17:00'), (4, '2026-06-15', '08:00', '08:30'),
+(5, '2026-06-16', '09:00', '09:30'), (6, '2026-06-17', '10:00', '10:30'), (7, '2026-06-18', '11:00', '11:30'),
+(8, '2026-06-19', '14:00', '14:30'), (9, '2026-06-20', '15:00', '15:30'),
+(1, '2026-06-28', '08:00', '08:30'), (1, '2026-06-28', '08:30', '09:00'), (1, '2026-06-28', '09:00', '09:30'),
+(1, '2026-06-29', '08:00', '08:30'), (1, '2026-06-29', '08:30', '09:00'), (2, '2026-06-28', '10:00', '10:30'),
+(2, '2026-06-28', '10:30', '11:00'), (2, '2026-06-29', '10:00', '10:30'), (2, '2026-06-29', '10:30', '11:00'),
+(3, '2026-06-28', '11:00', '11:30'), (3, '2026-06-28', '11:30', '12:00'), (3, '2026-06-29', '11:00', '11:30'),
+(4, '2026-06-30', '14:00', '14:30'), (4, '2026-06-30', '14:30', '15:00'), (4, '2026-07-01', '14:00', '14:30'),
+(5, '2026-06-30', '15:00', '15:30'), (5, '2026-06-30', '15:30', '16:00'), (5, '2026-07-01', '15:00', '15:30'),
+(6, '2026-06-30', '16:00', '16:30'), (6, '2026-06-30', '16:30', '17:00'), (6, '2026-07-01', '16:00', '16:30'),
+(7, '2026-07-02', '08:00', '08:30'), (7, '2026-07-02', '08:30', '09:00'), (7, '2026-07-03', '08:00', '08:30'),
+(8, '2026-07-02', '09:00', '09:30'), (8, '2026-07-02', '09:30', '10:00'), (8, '2026-07-03', '09:00', '09:30'),
+(9, '2026-07-04', '10:00', '10:30'), (9, '2026-07-04', '10:30', '11:00'), (9, '2026-07-05', '10:00', '10:30'),
+(10,'2026-07-04', '11:00', '11:30'), (10,'2026-07-04', '11:30', '12:00'), (10,'2026-07-05', '11:00', '11:30'),
+(1, '2026-07-06', '08:00', '08:30'), (2, '2026-07-06', '10:00', '10:30'), (3, '2026-07-06', '11:00', '11:30'),
+(4, '2026-07-07', '14:00', '14:30'), (5, '2026-07-07', '15:00', '15:30'), (6, '2026-07-07', '16:00', '16:30'),
+(7, '2026-07-08', '08:00', '08:30');
+
+-- 4.6 CITAS (Incluye Pendientes para probar los pagos)
+INSERT INTO tb_Cita (id_paciente, id_horario, motivo, estado) VALUES
+(1, 1,  'Dolor de cabeza constante', 'ATENDIDA'),
+(2, 2,  'Chequeo de rutina', 'ATENDIDA'),
+(3, 3,  'Fiebre en el menor', 'ATENDIDA'),
+(4, 4,  'Palpitaciones rápidas', 'ATENDIDA'),
+(5, 5,  'Alergia en los brazos', 'ATENDIDA'),
+(6, 6,  'Migrañas con aura', 'ATENDIDA'),
+(7, 7,  'Dolor de rodilla aguda', 'ATENDIDA'),
+(8, 8,  'Control de embarazo', 'ATENDIDA'),
+(9, 9,  'Visión borrosa repentina', 'ATENDIDA'),
+(10,10, 'Ataques de ansiedad', 'ATENDIDA'),
+(11,11, 'Chequeo urológico anual', 'PENDIENTE'), -- <-- ¡PENDIENTE PARA PAGAR!
+(12,12, 'Dolor estomacal severo', 'PENDIENTE'),  -- <-- ¡PENDIENTE PARA PAGAR!
+(13,13, 'Control de peso', 'RESERVA'),
+(1, 14, 'Cita de seguimiento', 'RESERVA'),
+(15,15, 'Lunares sospechosos', 'RESERVA'),
+(16,16, 'Adormecimiento facial', 'RESERVA'),
+(17,17, 'Fisura en el tobillo', 'CANCELADA'),
+(18,18, 'Resultados de Papanicolaou', 'CANCELADA'),
+(19,19, 'Renovación de lentes', 'CANCELADA'),
+(20,20, 'Insomnio crónico', 'CANCELADA');
+
+-- 4.7 HISTORIAL CLÍNICO 
+INSERT INTO tb_Historial (id_cita, diagnostico, tratamiento, observaciones) VALUES
+(1,  'Cefalea tensional severa', 'Analgésicos y descanso', 'El paciente refiere estrés laboral excesivo.'),
+(2,  'Paciente sano', 'Vitaminas preventivas', 'Mantener dieta balanceada.'),
+(3,  'Infección de garganta leve', 'Mucha hidratación y antipiréticos', 'Si la fiebre no baja en 3 días, volver.'),
+(4,  'Arritmia benigna', 'Chequeo cardiológico en 6 meses', 'Evitar consumo de cafeína y bebidas energéticas.'),
+(5,  'Dermatitis por contacto', 'Aplicación de corticosteroide local', 'No usar jabones perfumados.'),
+(6,  'Migraña crónica', 'Medicamentos preventivos diarios', 'Dormir en cuarto oscuro durante la crisis.'),
+(7,  'Esguince grado 1', 'Reposo y hielo local', 'Usar rodillera por 2 semanas.'),
+(8,  'Embarazo de 12 semanas', 'Control prenatal regular', 'Todo en orden. Tomar ácido fólico.'),
+(9,  'Miopía leve', 'Uso de lentes de descanso', 'No frotarse los ojos.'),
+(10, 'Ansiedad generalizada', 'Terapia psicológica y medicación', 'Asistir a la próxima sesión de terapia obligatoriamente.');
+
+-- 4.8 RECETAS MÉDICAS
+INSERT INTO tb_Receta (id_historial, medicamento, dosis, frecuencia, duracion) VALUES
+(1, 'Paracetamol 500mg', '1 tableta', 'Cada 8 horas', '3 días'),
+(1, 'Ibuprofeno 400mg', '1 tableta', 'Cada 12 horas', '5 días'),
+(1, 'Complejo B', '1 cápsula', 'Cada mañana', '15 días'),
+(3, 'Amoxicilina 500mg', '1 cucharada', 'Cada 8 horas', '7 días'),
+(3, 'Ibuprofeno jarabe', '1 cucharadita', 'Condicional a la fiebre', '3 días'),
+(5, 'Hidrocortisona Crema 1%', 'Aplicar capa fina', 'Cada 12 horas', '7 días'),
+(6, 'Ergotamina', '1 pastilla', 'En caso de crisis', 'Condicional'),
+(6, 'Naproxeno', '1 tableta', 'Cada 12 horas', '3 días');
+
+-- 4.9 PAGOS Y DONACIONES
+INSERT INTO tb_Pago (id_cita, monto, metodo_pago) VALUES
+(1, 50.00, 'TARJETA'), (2, 60.00, 'YAPE'), (3, 40.00, 'EFECTIVO'),
+(4, 80.00, 'TARJETA'), (5, 50.00, 'PLIN'), (13, 70.00, 'YAPE');
+
+INSERT INTO tb_Donacion (id_usuario, monto, metodo_pago, mensaje) VALUES
+(3, 100.00, 'TARJETA', 'De Luis Ramirez: Excelente atención doctor.'),
+(4, 50.00,  'YAPE',    'De Elena Vargas: Gracias por todo.');
+GO
